@@ -99,19 +99,9 @@ jobs:
           set -euo pipefail
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           keytool -exportcert -keystore "$ANIMEVAULT_DEBUG_KEYSTORE" -storepass:env ANIMEVAULT_DEBUG_STORE_PASSWORD -alias "$ANIMEVAULT_DEBUG_KEY_ALIAS" -file "$RUNNER_TEMP/qa-signer.der"
-          expected="$(sha256sum "$RUNNER_TEMP/qa-signer.der" | cut -d' ' -f1)"
-          shopt -s nullglob
-          "$BUILD_TOOLS/apksigner" verify --print-certs dist/qa/AnimeVault.apk > "$RUNNER_TEMP/qa-certs.txt"
-          python3 - "$expected" "$RUNNER_TEMP/qa-certs.txt" <<'PY'
-          import pathlib, re, sys
-          expected = sys.argv[1].lower()
-          report = pathlib.Path(sys.argv[2]).read_text()
-          matches = re.findall(r"^Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F:]+)\s*$", report, re.M)
-          actual = [value.replace(":", "").lower() for value in matches]
-          assert len(actual) == 1 and len(actual[0]) == 64, "Expected exactly one SHA-256 signer"
-          assert actual[0] == expected, "APK signer differs from configured AnimeVault key"
-          PY
-          echo "APK matches the existing AnimeVault signing key."
+          test -f "$BUILD_TOOLS/lib/apksigner.jar"
+          java -cp "$BUILD_TOOLS/lib/apksigner.jar" tools/VerifyQaSigner.java \
+            dist/qa/AnimeVault.apk "$RUNNER_TEMP/qa-signer.der"
 
       - name: Download known-good main APK for Editorial compatibility check
         if: github.ref == 'refs/heads/design/vault-editorial-v2'
@@ -129,15 +119,11 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           reference="$(find "$RUNNER_TEMP/qa-main-reference" -type f -name '*.apk' -print -quit)"
           test -n "$reference"
-          fingerprint() {
-            "$BUILD_TOOLS/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: *//p' | tr -d ':\r' | tr '[:upper:]' '[:lower:]'
-          }
+          java -cp "$BUILD_TOOLS/lib/apksigner.jar" tools/VerifyQaSigner.java \
+            dist/qa/AnimeVault.apk "$RUNNER_TEMP/qa-signer.der" "$reference"
           package() { "$BUILD_TOOLS/aapt" dump badging "$1" | sed -n "s/^package: name='\([^']*\)'.*/\1/p"; }
-          reference_cert="$(fingerprint "$reference")"
           reference_package="$(package "$reference")"
-          test -n "$reference_cert"
           test -n "$reference_package"
-          test "$(fingerprint dist/qa/AnimeVault.apk)" = "$reference_cert"
           test "$(package dist/qa/AnimeVault.apk)" = "$reference_package"
           echo "Editorial matches main's signing certificate and package ID."
 
