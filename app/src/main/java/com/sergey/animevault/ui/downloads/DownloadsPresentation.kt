@@ -47,6 +47,19 @@ internal fun filterDownloads(
     DownloadFilter.ERRORS -> entries.filter { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.MISSING }
 }
 
+/** Presentation grouping only: every entry appears once, with input order preserved within each group. */
+internal fun downloadSections(
+    entries: List<DownloadEntry>,
+    filter: DownloadFilter,
+): List<Pair<DownloadFilter, List<DownloadEntry>>> {
+    val filters = if (filter == DownloadFilter.ALL) {
+        listOf(DownloadFilter.ACTIVE, DownloadFilter.READY, DownloadFilter.ERRORS)
+    } else {
+        listOf(filter)
+    }
+    return filters.map { it to filterDownloads(entries, it) }.filter { (_, group) -> group.isNotEmpty() }
+}
+
 internal fun DownloadOverview.countFor(filter: DownloadFilter): Int = when (filter) {
     DownloadFilter.ALL -> totalCount
     DownloadFilter.ACTIVE -> activeCount

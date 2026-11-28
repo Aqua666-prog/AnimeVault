@@ -157,7 +157,7 @@ internal fun PlayerTransportContent(snapshot: PlayerUiSnapshot, onPlayPause: () 
             shape = CircleShape,
             color = LocalVaultColors.current.action,
             contentColor = LocalVaultColors.current.onAction,
-            shadowElevation = 8.dp,
+            shadowElevation = 2.dp,
         ) {
             IconButton(
                 onClick = onPlayPause,
@@ -190,8 +190,8 @@ private fun PlayerTransportButton(
 ) {
     Surface(
         shape = CircleShape,
-        color = Color.Black.copy(alpha = 0.46f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+        color = Color.Black.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
         contentColor = Color.White,
     ) {
         IconButton(
@@ -243,8 +243,8 @@ internal fun PlayerTimelineContent(snapshot: PlayerUiSnapshot, skipSettings: Pla
                 .height(VaultSize.touchTarget),
             contentAlignment = Alignment.Center,
         ) {
-            val inactive = Color.White.copy(alpha = 0.18f)
-            val bufferedColor = Color.White.copy(alpha = 0.32f)
+            val inactive = Color.White.copy(alpha = 0.30f)
+            val bufferedColor = Color.White.copy(alpha = 0.56f)
             val active = LocalVaultColors.current.action
             val opening = MaterialTheme.colorScheme.primary.copy(alpha = 0.88f)
             val ending = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
@@ -318,20 +318,20 @@ internal fun PlayerTimelineContent(snapshot: PlayerUiSnapshot, skipSettings: Pla
             Text(
                 text = if (snapshot.durationMs > 0L) formatZenithTime(displayedPosition) else formatZenithTime(snapshot.positionMs),
                 style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.82f),
+                color = Color.White,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (snapshot.durationMs > 0L && skipSettings.openingEndMs > skipSettings.openingStartMs) {
-                    TimelineLegend("OP", MaterialTheme.colorScheme.secondary)
+                    TimelineLegend("OP", MaterialTheme.colorScheme.primary.copy(alpha = 0.88f))
                 }
                 if (snapshot.durationMs > 0L && skipSettings.endingEndMs > skipSettings.endingStartMs) {
-                    TimelineLegend("ED", MaterialTheme.colorScheme.tertiary)
+                    TimelineLegend("ED", MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f))
                 }
             }
             Text(
                 text = if (snapshot.durationMs > 0L) formatZenithTime(snapshot.durationMs) else "--:--",
                 style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.88f),
+                color = Color.White,
             )
         }
     }

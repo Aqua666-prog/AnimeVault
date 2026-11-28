@@ -79,6 +79,46 @@ class DownloadsPresentationTest {
         assertThat(hasMeasuredDownloadProgress(download.copy(progressPercent = 150f))).isFalse()
     }
 
+    @Test
+    fun `all sections contain every download status exactly once`() {
+        val entries = DownloadStatus.entries.map { entry(it.name, it) }
+        val sections = downloadSections(entries, DownloadFilter.ALL)
+        assertThat(sections.map { it.first }).containsExactly(
+            DownloadFilter.ACTIVE, DownloadFilter.READY, DownloadFilter.ERRORS,
+        ).inOrder()
+        assertThat(sections.flatMap { it.second }.map(DownloadEntry::id))
+            .containsExactlyElementsIn(entries.map(DownloadEntry::id))
+        for ((filter, group) in sections) {
+            assertThat(group).containsExactlyElementsIn(filterDownloads(entries, filter)).inOrder()
+        }
+    }
+
+    @Test
+    fun `sections omit empty groups and retain input order`() {
+        val entries = listOf(
+            entry("ready-new", DownloadStatus.COMPLETED),
+            entry("paused", DownloadStatus.PAUSED),
+            entry("ready-old", DownloadStatus.COMPLETED),
+        )
+        assertThat(downloadSections(entries, DownloadFilter.ALL).map { it.first })
+            .containsExactly(DownloadFilter.ACTIVE, DownloadFilter.READY).inOrder()
+        assertThat(downloadSections(entries, DownloadFilter.READY).single().second.map(DownloadEntry::id))
+            .containsExactly("ready-new", "ready-old").inOrder()
+        assertThat(downloadSections(entries, DownloadFilter.ERRORS)).isEmpty()
+        assertThat(downloadSections(emptyList(), DownloadFilter.ALL)).isEmpty()
+    }
+
+    @Test
+    fun `completed entry moves from active to ready without duplicate identity`() {
+        val active = entry("same-id", DownloadStatus.DOWNLOADING)
+        val completed = active.copy(status = DownloadStatus.COMPLETED)
+        assertThat(downloadSections(listOf(active), DownloadFilter.ALL).single().first)
+            .isEqualTo(DownloadFilter.ACTIVE)
+        val after = downloadSections(listOf(completed), DownloadFilter.ALL)
+        assertThat(after.single().first).isEqualTo(DownloadFilter.READY)
+        assertThat(after.single().second.single().id).isEqualTo(active.id)
+    }
+
     private fun entry(
         id: String,
         status: DownloadStatus,
