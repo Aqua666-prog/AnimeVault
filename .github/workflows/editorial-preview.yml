@@ -3,7 +3,7 @@ on:
   push:
     branches: [design/vault-editorial-v2]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: editorial-preview-${{ github.ref }}
   cancel-in-progress: true
@@ -14,31 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
-      - name: Import original Manrope fonts from pinned OFL source
+          persist-credentials: false
+      - name: Verify vendored original Manrope font assets
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/design/vault-editorial-v2
-          revision=468c0dbe38efa331b80bfe9448256abe27be44c3
-          mkdir -p app/src/main/res/font app/src/main/assets/licenses
-          git fetch --no-tags --depth=1 https://github.com/googlefonts/manrope.git "$revision"
-          test "$(git rev-parse FETCH_HEAD)" = "$revision"
-          import_blob() {
-            git show "$revision:$1" > "$2"
-            test "$(git hash-object "$2")" = "$3"
-          }
-          import_blob fonts/ttf/manrope-regular.ttf app/src/main/res/font/manrope_regular.ttf 573e38b06ea4b35dd9478fb27c0da3bd982a4e60
-          import_blob fonts/ttf/manrope-semibold.ttf app/src/main/res/font/manrope_semibold.ttf b045e51fef4906ffc49b7d80b5aef927a5ce95d3
-          import_blob fonts/ttf/manrope-bold.ttf app/src/main/res/font/manrope_bold.ttf 96041ef3ecc651cc46bb777945bae9e4a26baa90
-          import_blob OFL.txt app/src/main/assets/licenses/manrope.txt e271172a9ed0cddc895aabb6509f1c7d880b492d
-          git add app/src/main/res/font/manrope_{regular,semibold,bold}.ttf app/src/main/assets/licenses/manrope.txt
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git diff --cached --name-only
-            git commit -m "Vendor verified Manrope fonts and OFL license"
-            git push origin HEAD:refs/heads/design/vault-editorial-v2
-          fi
+          test "$(git hash-object app/src/main/res/font/manrope_regular.ttf)" = 573e38b06ea4b35dd9478fb27c0da3bd982a4e60
+          test "$(git hash-object app/src/main/res/font/manrope_semibold.ttf)" = b045e51fef4906ffc49b7d80b5aef927a5ce95d3
+          test "$(git hash-object app/src/main/res/font/manrope_bold.ttf)" = 96041ef3ecc651cc46bb777945bae9e4a26baa90
+          test "$(git hash-object app/src/main/assets/licenses/manrope.txt)" = e271172a9ed0cddc895aabb6509f1c7d880b492d
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

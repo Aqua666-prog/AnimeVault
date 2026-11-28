@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
@@ -46,6 +47,7 @@ import com.sergey.animevault.ui.preview.CatalogPreviewCases
 import com.sergey.animevault.ui.preview.DownloadPreviewCases
 import com.sergey.animevault.ui.preview.LibraryPreviewCases
 import com.sergey.animevault.ui.settings.GraphicsPresetSettingsCard
+import com.sergey.animevault.ui.settings.VaultThemePicker
 import com.sergey.animevault.ui.theme.AnimeVaultTheme
 import com.sergey.animevault.ui.title.TitlePreviewModels
 import com.sergey.animevault.ui.title.UnifiedTitleOverview
@@ -65,7 +67,41 @@ class AscensionVisualTest {
     val compose = createComposeRule()
 
     @Test
-    fun home() = snapshot("home") {
+    fun home() {
+        var next = false
+        var played = ""
+        snapshot("home") {
+            HomeScreen(
+                HomePreviewCases().values.elementAt(1),
+                onOpenOffline = {}, onOpenOnline = {}, onOpenClips = {},
+                onOpenSettings = {}, onOpenStatistics = {}, onOpenLocalTitle = {},
+                onPlayLocalEpisode = {}, onOpenOnlineTitle = { _, _ -> },
+                onPlayOnlineEpisode = { provider, release, episode -> played = "$provider|$release|$episode" },
+                onDiscoverTitle = {}, onRefresh = {}, onNextFeatured = { next = true }, onToggleFavorite = {},
+            )
+        }
+        compose.onNodeWithContentDescription("Продолжить За облаками, Серия 7 · осталось 14 мин")
+            .assertIsDisplayed().performClick()
+        compose.runOnIdle { org.junit.Assert.assertEquals("preview|1|ep7", played) }
+        compose.onNodeWithText("Другая рекомендация").assertIsDisplayed().performClick()
+        compose.runOnIdle { org.junit.Assert.assertTrue(next) }
+    }
+
+    @Test
+    fun homeDiscovery() = snapshot("home-discovery") {
+        HomeScreen(
+            HomePreviewCases().values.first(),
+            onOpenOffline = {}, onOpenOnline = {}, onOpenClips = {},
+            onOpenSettings = {}, onOpenStatistics = {}, onOpenLocalTitle = {},
+            onPlayLocalEpisode = {}, onOpenOnlineTitle = { _, _ -> },
+            onPlayOnlineEpisode = { _, _, _ -> }, onDiscoverTitle = {},
+            onRefresh = {}, onNextFeatured = {}, onToggleFavorite = {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w320dp-h640dp-mdpi")
+    fun homeResumeLargeFont() = snapshot("home-resume-large-font", fontScale = 2f) {
         HomeScreen(
             HomePreviewCases().values.elementAt(1),
             onOpenOffline = {}, onOpenOnline = {}, onOpenClips = {},
@@ -74,6 +110,13 @@ class AscensionVisualTest {
             onPlayOnlineEpisode = { _, _, _ -> }, onDiscoverTitle = {},
             onRefresh = {}, onNextFeatured = {}, onToggleFavorite = {},
         )
+    }
+
+    @Test
+    fun editorialAppearance() = snapshot("settings-editorial") {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            VaultThemePicker(VaultThemeMode.MUSOU) {}
+        }
     }
 
     @Test
