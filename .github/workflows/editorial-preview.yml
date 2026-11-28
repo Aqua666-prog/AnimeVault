@@ -1,0 +1,44 @@
+name: Editorial design preview (branch only)
+on:
+  push:
+    branches: [design/vault-editorial-v2]
+permissions:
+  contents: read
+concurrency:
+  group: editorial-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare public test-only configuration
+        run: python3 tools/write-ci-firebase-fixture.py
+      - name: Compile and test
+        run: bash gradlew --no-daemon compileDebugKotlin testDebugUnitTest lintDebug
+      - name: Preserve current reference images
+        run: cp -r app/src/visualTest/snapshots "$RUNNER_TEMP/before"
+      - name: Record candidate screenshots
+        run: bash gradlew --no-daemon -PanimeVaultVisualTests=record :app:testDebugUnitTest --tests '*AscensionVisualTest'
+      - name: Verify candidate screenshot determinism
+        run: bash gradlew --no-daemon -PanimeVaultVisualTests=verify :app:testDebugUnitTest --tests '*AscensionVisualTest'
+      - name: Upload screenshots and test reports for human review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-before-after-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/before/
+            app/src/visualTest/snapshots/
+            app/build/outputs/roborazzi/
+            app/build/test-results/
+            app/build/reports/
+          retention-days: 14

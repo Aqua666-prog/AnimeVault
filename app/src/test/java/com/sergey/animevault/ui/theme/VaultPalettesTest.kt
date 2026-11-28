@@ -7,6 +7,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VaultPalettesTest {
+    @Test fun editorialUsesOneActionAccentAndLegiblePressedState() {
+        val scheme = vaultStaticColorScheme(VaultThemeMode.VAULT)
+        assertEquals(EditorialBackground, scheme.background)
+        assertEquals(EditorialGold, scheme.primary)
+        assertEquals(scheme.primary, scheme.secondary)
+        assertNotEquals(VaultLemon, scheme.secondary)
+        fun contrast(a: Color, b: Color): Float {
+            val x = a.luminance(); val y = b.luminance()
+            return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f)
+        }
+        assertTrue(contrast(EditorialInk, EditorialGoldPressed) >= 4.5f)
+        assertTrue(contrast(scheme.onPrimaryContainer, scheme.primaryContainer) >= 4.5f)
+        assertTrue(contrast(scheme.primary, scheme.background) >= 4.5f)
+    }
+
     @Test fun midnightIsDistinctAndOledRemainsBlack() {
         val vault = vaultStaticColorScheme(VaultThemeMode.VAULT)
         val midnight = vaultStaticColorScheme(VaultThemeMode.MIDNIGHT)
