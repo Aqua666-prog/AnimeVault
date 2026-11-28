@@ -71,6 +71,26 @@ jobs:
           test -n "$ANIMEVAULT_DEBUG_KEY_PASSWORD"
           ./gradlew --no-daemon assembleDebug
 
+      - name: Sign final QA APK explicitly with the existing key
+        env:
+          ANIMEVAULT_DEBUG_STORE_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_STORE_PASSWORD }}
+          ANIMEVAULT_DEBUG_KEY_ALIAS: ${{ secrets.ANIMEVAULT_DEBUG_KEY_ALIAS }}
+          ANIMEVAULT_DEBUG_KEY_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -eq 1
+          mkdir -p dist/qa
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$ANIMEVAULT_DEBUG_KEYSTORE" \
+            --ks-key-alias "$ANIMEVAULT_DEBUG_KEY_ALIAS" \
+            --ks-pass env:ANIMEVAULT_DEBUG_STORE_PASSWORD \
+            --key-pass env:ANIMEVAULT_DEBUG_KEY_PASSWORD \
+            --out dist/qa/AnimeVault.apk "${apks[0]}"
+          "$BUILD_TOOLS/apksigner" verify --verbose dist/qa/AnimeVault.apk
+
       - name: Verify APK signer matches the restored key
         env:
           ANIMEVAULT_DEBUG_STORE_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_STORE_PASSWORD }}
@@ -81,12 +101,16 @@ jobs:
           keytool -exportcert -keystore "$ANIMEVAULT_DEBUG_KEYSTORE" -storepass:env ANIMEVAULT_DEBUG_STORE_PASSWORD -alias "$ANIMEVAULT_DEBUG_KEY_ALIAS" -file "$RUNNER_TEMP/qa-signer.der"
           expected="$(sha256sum "$RUNNER_TEMP/qa-signer.der" | cut -d' ' -f1)"
           shopt -s nullglob
-          apks=(app/build/outputs/apk/debug/*.apk)
-          test "${#apks[@]}" -gt 0
-          for apk in "${apks[@]}"; do
-            actual="$("$BUILD_TOOLS/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p')"
-            test "$actual" = "$expected" || { echo "::error::APK signer differs from the configured AnimeVault key"; exit 1; }
-          done
+          "$BUILD_TOOLS/apksigner" verify --print-certs dist/qa/AnimeVault.apk > "$RUNNER_TEMP/qa-certs.txt"
+          python3 - "$expected" "$RUNNER_TEMP/qa-certs.txt" <<'PY'
+          import pathlib, re, sys
+          expected = sys.argv[1].lower()
+          report = pathlib.Path(sys.argv[2]).read_text()
+          matches = re.findall(r"^Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F:]+)\s*$", report, re.M)
+          actual = [value.replace(":", "").lower() for value in matches]
+          assert len(actual) == 1 and len(actual[0]) == 64, "Expected exactly one SHA-256 signer"
+          assert actual[0] == expected, "APK signer differs from configured AnimeVault key"
+          PY
           echo "APK matches the existing AnimeVault signing key."
 
       - name: Download known-good main APK for Editorial compatibility check
@@ -105,22 +129,21 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           reference="$(find "$RUNNER_TEMP/qa-main-reference" -type f -name '*.apk' -print -quit)"
           test -n "$reference"
-          fingerprint() { "$BUILD_TOOLS/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p'; }
+          fingerprint() {
+            "$BUILD_TOOLS/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: *//p' | tr -d ':\r' | tr '[:upper:]' '[:lower:]'
+          }
           package() { "$BUILD_TOOLS/aapt" dump badging "$1" | sed -n "s/^package: name='\([^']*\)'.*/\1/p"; }
           reference_cert="$(fingerprint "$reference")"
           reference_package="$(package "$reference")"
           test -n "$reference_cert"
           test -n "$reference_package"
-          shopt -s nullglob
-          for apk in app/build/outputs/apk/debug/*.apk; do
-            test "$(fingerprint "$apk")" = "$reference_cert"
-            test "$(package "$apk")" = "$reference_package"
-          done
+          test "$(fingerprint dist/qa/AnimeVault.apk)" = "$reference_cert"
+          test "$(package dist/qa/AnimeVault.apk)" = "$reference_package"
           echo "Editorial matches main's signing certificate and package ID."
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: AnimeVault-signed-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: dist/qa/AnimeVault.apk
           if-no-files-found: error
