@@ -37,7 +37,7 @@ fun VaultPosterCard(
     val raiden = com.sergey.animevault.ui.theme.LocalRaiden.current.enabled
     val artwork = remember(poster) { vaultTitleArtwork(providerPoster = poster) }
     val cardShape = MaterialTheme.shapes.large
-    val styled = modifier.clip(if (imageFirst) RoundedCornerShape(VaultRadius.small) else cardShape)
+    val styled = modifier.clip(if (imageFirst) MaterialTheme.shapes.small else cardShape)
         .then(if (imageFirst) Modifier else Modifier.background(MaterialTheme.colorScheme.surfaceContainer))
         .then(if (raiden && !imageFirst) Modifier.raidenEdge() else Modifier)
         .vaultClickable(onClick = onClick)
@@ -47,7 +47,7 @@ fun VaultPosterCard(
             VaultArtwork(
                 sources = artwork,
                 modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f)
-                    .vaultSharedPoster(sharedKey).clip(RoundedCornerShape(VaultRadius.small)),
+                    .vaultSharedPoster(sharedKey).clip(MaterialTheme.shapes.small),
                 contentDescription = null,
             )
             badge?.let {

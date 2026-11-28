@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
@@ -262,7 +263,7 @@ private fun HomeHero(
         .firstOrNull { it.providerId == featured?.providerId && it.releaseId == featured?.id }
     var showMenu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(VaultSpacing.lg),
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = VaultSpacing.lg, vertical = VaultSpacing.xs),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { AnimeBrandTitle("Что посмотрим?") }
             VaultTopBarAction(Icons.Outlined.Search, "Найти аниме", onOpenCatalog)
@@ -279,47 +280,36 @@ private fun HomeHero(
         HomeSpotlight(
             title = featured?.let { animeTitle(it) } ?: if (feed.loading) "Выбираем историю для вас" else "Ваша следующая история",
             artwork = if (featured == null) emptyList() else feed.featuredArtwork.ifEmpty { vaultTitleArtwork(providerPoster = featured.posterUrl) },
+            label = if (resume != null) "ПРОДОЛЖИТЬ ИСТОРИЮ" else "ВЫБОР ВЕЧЕРА",
             details = {
-                Text(if (resume != null) "ПРОДОЛЖИТЬ ИСТОРИЮ" else "ВЫБОР ВЕЧЕРА",
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 val meta = listOfNotNull(featured?.year?.toString(), featured?.type,
-                    featured?.episodeCount?.let { "$it серий" })
-                if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(visibleDetails?.genres?.take(3)?.joinToString(" · ").orEmpty(),
-                    style = MaterialTheme.typography.labelMedium, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    featured?.episodeCount?.let { "$it серий" },
+                    visibleDetails?.genres?.take(2)?.joinToString(" · ")?.takeIf(String::isNotBlank))
+                if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             },
             actions = {
-                Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
-                    Text(visibleDetails?.description?.takeIf { it.isNotBlank() }
-                        ?: "Выберите историю по настроению — и погрузитесь в её мир.",
-                        style = MaterialTheme.typography.bodyMedium, maxLines = 3,
-                        overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    resume?.let {
-                        Text(continueSubtitle(it), style = MaterialTheme.typography.labelMedium)
-                        WatchProgressBar(it.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress))
-                    }
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val compactActions = maxWidth >= 288.dp && LocalDensity.current.fontScale <= 1.3f
                     val episode = visibleDetails?.episodes?.firstOrNull { it.hasStream }
-                    VaultPrimaryButton(
-                        text = when { resume != null -> "Продолжить"; featured == null -> "Найти аниме"
-                            episode != null -> "Смотреть"; else -> "Открыть тайтл" },
-                        onClick = {
-                            when {
-                                resume != null -> onPlay(resume.providerId, resume.releaseId, resume.episodeId)
-                                featured == null -> onOpenCatalog()
-                                episode != null -> onPlay(featured.providerId, featured.id, episode.id)
-                                else -> onOpenTitle(featured.providerId, featured.id)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.PlayArrow)
-                    if (featured != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(
-                                onClick = { onOpenTitle(featured.providerId, featured.id) },
-                                modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
-                            ) { Text("О тайтле") }
+                    val playLabel = when {
+                        resume != null -> "Продолжить"
+                        featured == null -> "Найти аниме"
+                        episode != null -> "Смотреть"
+                        else -> "Открыть тайтл"
+                    }
+                    val play: () -> Unit = {
+                        when {
+                            resume != null -> onPlay(resume.providerId, resume.releaseId, resume.episodeId)
+                            featured == null -> onOpenCatalog()
+                            episode != null -> onPlay(featured.providerId, featured.id, episode.id)
+                            else -> onOpenTitle(featured.providerId, featured.id)
+                        }
+                    }
+                    val extraActions: @Composable () -> Unit = {
+                        if (featured != null) {
+                            VaultTopBarAction(Icons.Outlined.Info, "О тайтле",
+                                { onOpenTitle(featured.providerId, featured.id) })
                             if (visibleDetails != null) {
                                 val favorite = "${visibleDetails.providerId}|${visibleDetails.id}" in uiState.onlineFavoriteKeys
                                 VaultTopBarAction(if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
@@ -328,47 +318,75 @@ private fun HomeHero(
                             if (feed.releases.size > 1) VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
                         }
                     }
+                    Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
+                        visibleDetails?.description?.takeIf(String::isNotBlank)?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2,
+                                overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        resume?.let {
+                            Text(continueSubtitle(it), style = MaterialTheme.typography.labelMedium)
+                            WatchProgressBar(it.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress))
+                        }
+                        if (compactActions && featured != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                VaultPrimaryButton(playLabel, play, Modifier.weight(1f), Icons.Outlined.PlayArrow)
+                                extraActions()
+                            }
+                        } else {
+                            VaultPrimaryButton(playLabel, play, Modifier.fillMaxWidth(), Icons.Outlined.PlayArrow)
+                            if (featured != null) Row(Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                extraActions()
+                            }
+                        }
+                    }
                 }
             })
     }
 }
 
-/**
- * Image-first home spotlight. Artwork is decorative and cannot impose a fixed height
- * on title, metadata or actions. VaultArtwork supplies the theme-aware fade and fallback.
- */
+/** Compact featured card with a separate large-font reading layout. */
 @Composable
 private fun HomeSpotlight(
     title: String,
     artwork: List<VaultArtworkSource>,
+    label: String,
     details: @Composable () -> Unit,
     actions: @Composable () -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+    val colors = MaterialTheme.colorScheme
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.md)) {
         val wide = maxWidth >= 600.dp
-        val artworkHeight = if (wide) 300.dp else 224.dp
+        val largeText = LocalDensity.current.fontScale > 1.3f
         val hasArtwork = artwork.isNotEmpty()
-        if (hasArtwork) {
-            VaultArtwork(
-                artwork, Modifier.fillMaxWidth().height(artworkHeight),
-                backdrop = true,
-            )
+        val stacked = largeText || !hasArtwork
+        val titleContent: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.xs)) {
+                Text(label, style = MaterialTheme.typography.labelSmall, color = colors.primary,
+                    fontWeight = FontWeight.SemiBold)
+                Text(title, modifier = Modifier.semantics { heading() },
+                    style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold, color = colors.onBackground)
+                details()
+            }
         }
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
-        ) {
-            // Start text at the opaque end of the artwork fade to guarantee legibility.
-            if (hasArtwork) Spacer(Modifier.height(artworkHeight))
-            Text(
-                title, modifier = Modifier.semantics { heading() },
-                style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            details()
-            Spacer(Modifier.height(VaultSpacing.sm))
-            actions()
+        Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(colors.surfaceContainer)) {
+            if (stacked) {
+                if (hasArtwork) VaultArtwork(artwork, Modifier.fillMaxWidth().height(if (wide) 180.dp else 120.dp))
+                Box(Modifier.fillMaxWidth().background(colors.background).padding(VaultSpacing.md)) { titleContent() }
+            } else {
+                Box(Modifier.fillMaxWidth()) {
+                    VaultArtwork(artwork, Modifier.matchParentSize(), backdrop = true)
+                    // Content controls height. A long title expands the artwork instead of overlapping actions.
+                    Column(Modifier.fillMaxWidth().heightIn(min = if (wide) 240.dp else 192.dp)
+                        .padding(horizontal = VaultSpacing.md, vertical = VaultSpacing.md),
+                        verticalArrangement = Arrangement.Bottom) {
+                        Spacer(Modifier.height(if (wide) 116.dp else 72.dp))
+                        titleContent()
+                    }
+                }
+            }
+            Column(Modifier.fillMaxWidth().padding(VaultSpacing.md)) { actions() }
         }
     }
 }
@@ -389,14 +407,14 @@ private fun HomeDiscoveryShelf(title: String, items: List<TenraiCatalogItem>, su
 @Composable
 fun ContinueWatchingCard(item: HomeContinueItem, onClick: () -> Unit, modifier: Modifier = Modifier, fillAvailableWidth: Boolean = false) {
     val displayTitle = animeTitle(item)
-    val cardWidth = 264.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+    val cardWidth = 204.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     Column((if (fillAvailableWidth) modifier.fillMaxWidth() else modifier.width(cardWidth)).clip(RoundedCornerShape(VaultRadius.small))
         .semantics(mergeDescendants = true) { contentDescription = "Продолжить $displayTitle, ${continueSubtitle(item)}" }
         .vaultClickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium)) {
             VaultArtwork(vaultTitleArtwork(providerPoster = item.posterUri), Modifier.fillMaxSize())
             Surface(Modifier.align(Alignment.Center), color = Color.Black.copy(alpha = .7f), shape = RoundedCornerShape(50)) {
-                Icon(Icons.Outlined.PlayArrow, null, Modifier.padding(12.dp).size(24.dp),
+                Icon(Icons.Outlined.PlayArrow, null, Modifier.padding(8.dp).size(22.dp),
                     tint = LocalVaultColors.current.action)
             }
             WatchProgressBar(item.progressFraction, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(VaultSize.progress))

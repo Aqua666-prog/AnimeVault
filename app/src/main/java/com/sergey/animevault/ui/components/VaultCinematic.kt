@@ -75,7 +75,7 @@ fun VaultAdaptiveHero(
     BoxWithConstraints(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).raidenEdge()) {
         val expanded = maxWidth >= 600.dp
         val stacked = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.3f
-        val backdropHeight = if (compact) { if (expanded) 260.dp else 220.dp } else if (cinematic) { if (expanded) 320.dp else 236.dp } else if (expanded) 360.dp else 290.dp
+        val backdropHeight = if (compact) { if (expanded) 260.dp else 220.dp } else if (cinematic) { if (expanded) 250.dp else 160.dp } else if (expanded) 360.dp else 290.dp
         val artworkModifier = Modifier.fillMaxWidth().height(backdropHeight)
             .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
         if (!cinematic || backdropSources.isNotEmpty()) {
@@ -97,14 +97,14 @@ fun VaultAdaptiveHero(
         }
         val topSpace = when {
             compact || (stacked && backdropSources.isEmpty()) -> 24.dp
-            cinematic -> if (backdropSources.isEmpty()) VaultSpacing.lg else backdropHeight - 64.dp
+            cinematic -> if (backdropSources.isEmpty()) VaultSpacing.lg else backdropHeight - 48.dp
             expanded -> 144.dp
             else -> 80.dp
         }
         Column(Modifier.fillMaxWidth().padding(top = topSpace)) {
             val posterContent: @Composable () -> Unit = {
                 VaultArtwork(posterSources,
-                    posterModifier.width(if (compact) { if (expanded) 120.dp else 88.dp } else if (cinematic) { if (expanded) 144.dp else 96.dp } else if (expanded) 144.dp else 104.dp).aspectRatio(2f / 3f)
+                    posterModifier.width(if (compact) { if (expanded) 120.dp else 88.dp } else if (cinematic) { if (expanded) 128.dp else 88.dp } else if (expanded) 144.dp else 104.dp).aspectRatio(2f / 3f)
                         .clip(RoundedCornerShape(VaultRadius.small)),
                     contentDescription = posterContentDescription.takeIf { it.isNotBlank() })
             }
