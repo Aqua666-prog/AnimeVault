@@ -213,7 +213,8 @@ fun OnlineCatalogScreen(
     var sourcePickerVisible by remember { mutableStateOf(false) }
     var overflowVisible by remember { mutableStateOf(false) }
     var searchFocused by remember { mutableStateOf(false) }
-    var historyExpanded by rememberSaveable { mutableStateOf(false) }
+    var historyOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val historyExpanded = historyOverride ?: searchFocused
     LaunchedEffect(
         uiState.selectedProviderId,
         uiState.query,
@@ -308,9 +309,14 @@ fun OnlineCatalogScreen(
                 VaultSearchField(
                     value = uiState.query,
                     onValueChange = onQueryChange,
-                    placeholder = "Название аниме или сезон",
+                    placeholder = uiState.searchHint.ifBlank { "Название аниме или сезон" },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
-                    onFocusChanged = { searchFocused = it },
+                    onFocusChanged = { focused ->
+                        if (focused != searchFocused) {
+                            searchFocused = focused
+                            historyOverride = null
+                        }
+                    },
                 )
                 // Keep the source and most-used actions in one row; list/grid also
                 // remains available in the overflow menu on narrow screens.
@@ -339,9 +345,9 @@ fun OnlineCatalogScreen(
                         CatalogToolbarAction(
                             icon = Icons.Outlined.History,
                             label = "История поиска",
-                            state = if (historyExpanded || searchFocused) "Развёрнуто" else "Свёрнуто",
+                            state = if (historyExpanded) "Развёрнуто" else "Свёрнуто",
                             active = historyExpanded,
-                            onClick = { historyExpanded = !historyExpanded },
+                            onClick = { historyOverride = !historyExpanded },
                         )
                     }
                 }
@@ -386,12 +392,15 @@ fun OnlineCatalogScreen(
                         }
                     }
                 }
-                if ((searchFocused || historyExpanded) && (uiState.searchHistory.isNotEmpty() || uiState.recentlyOpened.isNotEmpty())) {
+                if (historyExpanded && (uiState.searchHistory.isNotEmpty() || uiState.recentlyOpened.isNotEmpty())) {
                     SearchAssistPanel(
                         query = uiState.query,
                         history = uiState.searchHistory,
                         recentlyOpened = uiState.recentlyOpened,
-                        onUseQuery = onQueryChange,
+                        onUseQuery = { query ->
+                            historyOverride = false
+                            onQueryChange(query)
+                        },
                         onRemoveHistory = onRemoveSearchHistory,
                         onClearHistory = onClearSearchHistory,
                         onOpenRecent = { onOpenTitle(it.toReleaseCard()) },
@@ -917,9 +926,15 @@ private fun SourcePickerButton(
                 Text("Источник", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(provider?.name ?: "Все источники", style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 2, overflow = TextOverflow.Ellipsis)
+                if (LocalDensity.current.fontScale > 1.3f) {
+                    Text(providerHealthLabel(health), style = MaterialTheme.typography.labelSmall,
+                        color = accent, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
-            ProviderHealthPill(health = health, accent = accent)
+            if (LocalDensity.current.fontScale <= 1.3f) {
+                ProviderHealthPill(health = health, accent = accent)
+            }
             Icon(Icons.Outlined.ChevronRight, contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(VaultSize.compactIcon))
         }

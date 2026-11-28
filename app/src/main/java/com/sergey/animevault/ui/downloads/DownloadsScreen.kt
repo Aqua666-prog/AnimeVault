@@ -102,16 +102,7 @@ fun DownloadsScreen(
     var selectedFilter by rememberSaveable { mutableStateOf(DownloadFilter.ALL) }
     var pendingRemovalId by rememberSaveable { mutableStateOf<String?>(null) }
     val overview = remember(entries) { summarizeDownloads(entries) }
-    val filteredEntries = remember(entries, selectedFilter) { filterDownloads(entries, selectedFilter) }
-    val sections = remember(entries, selectedFilter, filteredEntries) {
-        if (selectedFilter == DownloadFilter.ALL) {
-            listOf(DownloadFilter.ACTIVE, DownloadFilter.READY, DownloadFilter.ERRORS)
-                .map { it to filterDownloads(entries, it) }
-                .filter { (_, downloads) -> downloads.isNotEmpty() }
-        } else {
-            listOf(selectedFilter to filteredEntries)
-        }
-    }
+    val sections = remember(entries, selectedFilter) { downloadSections(entries, selectedFilter) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -145,7 +136,7 @@ fun DownloadsScreen(
                         onSelected = { selectedFilter = it },
                     )
                 }
-                if (filteredEntries.isEmpty()) {
+                if (sections.isEmpty()) {
                     item(key = "downloads-filter-empty-${selectedFilter.name}") {
                         VaultEmptyState(
                             title = emptyFilterTitle(selectedFilter),

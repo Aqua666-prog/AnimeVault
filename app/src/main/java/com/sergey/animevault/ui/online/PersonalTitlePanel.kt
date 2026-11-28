@@ -11,10 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -93,7 +91,7 @@ internal fun PersonalTitlePanel(
                     }
                 }
                 if (personal.note.isNotBlank()) Text(personal.note, style = MaterialTheme.typography.bodyMedium)
-                if (personal.notifyEpisodes) Text(
+                if (allowNotifications && personal.notifyEpisodes) Text(
                     "Новые серии · ${translationName ?: "все озвучки"} · проверка примерно раз в 6 часов",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

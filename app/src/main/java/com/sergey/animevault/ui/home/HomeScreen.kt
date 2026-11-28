@@ -346,7 +346,7 @@ private fun HomeSpotlight(
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         val wide = maxWidth >= 600.dp
-        val artworkHeight = if (wide) 320.dp else 256.dp
+        val artworkHeight = if (wide) 300.dp else 224.dp
         val hasArtwork = artwork.isNotEmpty()
         if (hasArtwork) {
             VaultArtwork(
@@ -358,8 +358,8 @@ private fun HomeSpotlight(
             modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
         ) {
-            // The title overlaps only the opaque end of the artwork fade.
-            if (hasArtwork) Spacer(Modifier.height(artworkHeight - 16.dp))
+            // Start text at the opaque end of the artwork fade to guarantee legibility.
+            if (hasArtwork) Spacer(Modifier.height(artworkHeight))
             Text(
                 title, modifier = Modifier.semantics { heading() },
                 style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,

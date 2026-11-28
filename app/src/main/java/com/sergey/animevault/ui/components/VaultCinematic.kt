@@ -113,8 +113,8 @@ fun VaultAdaptiveHero(
                 val panel = Modifier.clip(shape)
                     .border(VaultSize.hairline, colors.outlineVariant.copy(alpha = .55f), shape)
                 val readingSurface = if (cinematic) {
-                    // The artwork fades to the reading plane before the title; no extra glass card.
-                    Modifier
+                    // A stable reading plane guarantees text contrast over bright or failed artwork.
+                    Modifier.background(colors.background, shape).padding(VaultSpacing.sm)
                 } else if (haze == null) {
                     panel.background(colors.surface.copy(alpha = .94f))
                 } else {
@@ -138,7 +138,7 @@ fun VaultAdaptiveHero(
                             else -> MaterialTheme.typography.headlineSmall
                         }).copy(lineBreak = LineBreak.Heading),
                         fontWeight = FontWeight.Bold,
-                        color = colors.onBackground)
+                        color = if (cinematic) colors.onBackground else colors.onSurface)
                     details()
                 }
             }

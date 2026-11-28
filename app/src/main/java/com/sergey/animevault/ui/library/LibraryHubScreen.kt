@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.VideoLibrary
@@ -62,9 +61,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergey.animevault.ui.components.VaultEmptyState
-import com.sergey.animevault.ui.components.VaultFilterChip
 import com.sergey.animevault.ui.components.VaultPosterCard
-import com.sergey.animevault.ui.components.VaultScreenHeading
 import com.sergey.animevault.ui.components.VaultSkeletonBlock
 import com.sergey.animevault.ui.components.VaultTopBarAction
 import com.sergey.animevault.ui.home.ContinueWatchingCard
@@ -265,7 +262,7 @@ fun LibraryHubScreen(
                         VaultPosterCard(animeTitle(item), item.poster, {
                             item.localId?.let(onOpenLocal) ?: item.providerId?.let { provider -> item.releaseId?.let { onOpenOnline(provider, it) } }
                         }, modifier = Modifier.fillMaxWidth(),
-                            badge = if (item.favorite) "Избранное" else item.list.takeIf { it != VaultTitleList.NONE }?.title,
+                            badge = if (item.favorite) "Избранное" else null,
                             metadata = listOfNotNull(item.metadata.takeIf(String::isNotBlank), item.rating?.let { "★$it/5" }).joinToString(" · "),
                             sharedKey = sharedKey, imageFirst = true)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -276,12 +273,12 @@ fun LibraryHubScreen(
                                 IconButton(onClick = { menu = true }, modifier = Modifier.heightIn(min = VaultSize.touchTarget)) {
                                     Icon(Icons.Outlined.MoreVert, contentDescription = "Список для ${animeTitle(item)}")
                                 }
-                            DropdownMenu(menu, { menu = false }) {
-                                VaultTitleList.entries.forEach { list ->
-                                    DropdownMenuItem(text = { Text((if (item.list == list) "✓ " else "") + list.title) },
-                                        onClick = { menu = false; onSetList(item.key, list) })
+                                DropdownMenu(menu, { menu = false }) {
+                                    VaultTitleList.entries.forEach { list ->
+                                        DropdownMenuItem(text = { Text((if (item.list == list) "✓ " else "") + list.title) },
+                                            onClick = { menu = false; onSetList(item.key, list) })
+                                    }
                                 }
-                            }
                             }
                         }
                     }
