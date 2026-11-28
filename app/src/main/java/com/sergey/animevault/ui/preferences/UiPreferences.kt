@@ -205,7 +205,7 @@ class UiPreferences(context: Context) {
 
     fun appearanceSettings(): AppearanceSettings = _appearance.value
 
-    fun setThemeMode(value: VaultThemeMode) = updateAppearance { copy(theme = value) }
+    fun setThemeMode(value: VaultThemeMode) = updateAppearance { copy(theme = storedVaultTheme(value.name)) }
     fun setAccentMode(value: VaultAccentMode) = updateAppearance { copy(accent = value) }
     fun setBlurEnabled(value: Boolean) = updateAppearance { copy(blurEnabled = value) }
     fun setMotionMode(value: VaultMotionMode) = updateAppearance { copy(motion = value) }
@@ -283,7 +283,7 @@ class UiPreferences(context: Context) {
     }
 
     private fun updateAppearance(transform: AppearanceSettings.() -> AppearanceSettings) {
-        val updated = _appearance.value.transform()
+        val updated = _appearance.value.transform().copy(theme = VaultThemeMode.VAULT)
         preferences.edit {
             putString(KEY_THEME_MODE, updated.theme.name)
             putString(KEY_ACCENT_MODE, updated.accent.name)

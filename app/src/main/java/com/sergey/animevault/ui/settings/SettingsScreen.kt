@@ -710,7 +710,7 @@ fun SettingsScreen(
                     }
                     item { GraphicsPresetSettingsCard(graphicsPreset, graphicsSaveError, onGraphicsPresetChange) }
                     item {
-                        SettingsToggleCard("Декоративные анимации", "Заставка, электрический импульс и лепестки. Учитывается системное отключение движения.",
+                        SettingsToggleCard("Микроанимации", "Короткие переходы и отклик на нажатие. Учитывается системное отключение движения.",
                             appearance.decorativeAnimations, onDecorativeAnimationsChange, Icons.Outlined.Palette)
                     }
                     item {
@@ -735,7 +735,7 @@ fun SettingsScreen(
                     item {
                         SettingsToggleCard(
                             title = "Уменьшенное движение",
-                            subtitle = "Убирает декоративные движения, переходы постеров и полную заставку.",
+                            subtitle = "Сокращает движение и отключает декоративные эффекты.",
                             checked = appearance.reducedMotion,
                             onCheckedChange = onReducedMotionChange,
                             icon = Icons.Outlined.Palette,

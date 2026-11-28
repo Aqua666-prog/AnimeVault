@@ -9,10 +9,12 @@ enum class VaultThemeMode(val title: String, val description: String) {
     DYNAMIC("Dynamic", "Цвета Android из системной динамической палитры"),
 }
 
-val VaultThemeMode.isRaiden: Boolean get() = this == VaultThemeMode.EUTHYMIA || this == VaultThemeMode.MUSOU
+// No legacy theme can activate production ornaments or the old splash.
+val VaultThemeMode.isRaiden: Boolean get() = false
 
-fun storedVaultTheme(raw: String?): VaultThemeMode =
-    VaultThemeMode.entries.firstOrNull { it.name == raw } ?: VaultThemeMode.VAULT
+// Legacy enum values remain solely as migration/source compatibility keys.
+@Suppress("UNUSED_PARAMETER")
+fun storedVaultTheme(raw: String?): VaultThemeMode = VaultThemeMode.VAULT
 
 fun AppearanceSettings.allowDecorativeMotion(systemEnabled: Boolean): Boolean =
     systemEnabled && decorativeAnimations && effectiveMotion == VaultMotionMode.FULL
