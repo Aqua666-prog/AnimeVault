@@ -705,10 +705,10 @@ fun SettingsScreen(
                             label = { labels.getValue(it) }, description = { "" }, onSelect = titles.setLanguage,
                         )
                     }
-                    item { GraphicsPresetSettingsCard(graphicsPreset, graphicsSaveError, onGraphicsPresetChange) }
                     item {
                         VaultThemePicker(appearance.theme, onThemeModeChange)
                     }
+                    item { GraphicsPresetSettingsCard(graphicsPreset, graphicsSaveError, onGraphicsPresetChange) }
                     item {
                         SettingsToggleCard("Декоративные анимации", "Заставка, электрический импульс и лепестки. Учитывается системное отключение движения.",
                             appearance.decorativeAnimations, onDecorativeAnimationsChange, Icons.Outlined.Palette)

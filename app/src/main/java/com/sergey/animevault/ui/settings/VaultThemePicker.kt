@@ -22,8 +22,9 @@ import com.sergey.animevault.ui.theme.AnimeVaultTheme
 fun VaultThemePicker(selected: VaultThemeMode, onSelect: (VaultThemeMode) -> Unit) {
     val primary = listOf(VaultThemeMode.VAULT, VaultThemeMode.EUTHYMIA, VaultThemeMode.MUSOU)
     var more by remember { mutableStateOf(selected !in primary) }
-    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Тема AnimeVault", style = MaterialTheme.typography.titleLarge)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Оформление", style = MaterialTheme.typography.headlineSmall)
         Text("Предпросмотр · применяется сразу", style = MaterialTheme.typography.bodySmall)
         (if (more) VaultThemeMode.entries.toList() else primary).forEach { mode ->
             AnimeVaultTheme(AppearanceSettings(theme = mode, motion = VaultMotionMode.OFF)) {
@@ -31,16 +32,17 @@ fun VaultThemePicker(selected: VaultThemeMode, onSelect: (VaultThemeMode) -> Uni
                 Surface(color = c.surfaceContainer, shape = MaterialTheme.shapes.large,
                     border = BorderStroke(if (selected == mode) 2.dp else 1.dp, if (selected == mode) c.primary else c.outlineVariant),
                     modifier = Modifier.fillMaxWidth().selectable(selected == mode, role = Role.RadioButton, onClick = { onSelect(mode) })) {
-                    Column(Modifier.raidenEdge().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.raidenEdge().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (mode.isRaiden) RaidenEmblem(Modifier.size(36.dp))
+                            if (mode.isRaiden) RaidenEmblem(Modifier.size(24.dp))
                             Text(mode.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                             if (selected == mode) Icon(Icons.Outlined.CheckCircle, "Выбрано", tint = c.primary)
                         }
                         Text(mode.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(c.primary, c.secondary, c.background, c.surfaceContainerHigh).forEach {
-                                Box(Modifier.size(40.dp, 8.dp).background(it, MaterialTheme.shapes.small))
+                                Box(Modifier.size(32.dp, 6.dp).background(it, MaterialTheme.shapes.small))
                             }
                         }
                     }

@@ -42,7 +42,6 @@ data class VaultRootNavItem(val route: String, val label: String, val icon: Imag
 @Composable
 fun VaultBottomNavigation(items: List<VaultRootNavItem>, currentRoute: String?, onNavigate: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val brand = LocalVaultColors.current
     Surface(
         color = colors.background,
         tonalElevation = 0.dp,
@@ -63,18 +62,24 @@ fun VaultBottomNavigation(items: List<VaultRootNavItem>, currentRoute: String?, 
                 val selected = currentRoute == item.route
                 val tint = if (selected) colors.primary else colors.onSurfaceVariant
                 Column(
-                    modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                    modifier = Modifier.weight(1f).heightIn(min = 60.dp)
                         .testTag("vault-route-${item.route}")
                         .selectable(selected, role = Role.Tab, onClick = { if (!selected) onNavigate(item.route) })
-                        .padding(horizontal = 2.dp, vertical = 6.dp),
+                        .padding(horizontal = 2.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Box(Modifier.width(24.dp).height(3.dp).background(
-                        if (selected) brand.navigation else Color.Transparent,
-                        RoundedCornerShape(50),
-                    ))
-                    Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                    Box(
+                        Modifier.width(44.dp).height(30.dp).background(
+                            if (selected) colors.primaryContainer else Color.Transparent,
+                            RoundedCornerShape(8.dp),
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(item.icon, contentDescription = null,
+                            tint = if (selected) colors.onPrimaryContainer else tint,
+                            modifier = Modifier.size(22.dp))
+                    }
                     // Keep labels in the semantics tree and permit additional lines at large font scales.
                     Text(item.label, color = tint, style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

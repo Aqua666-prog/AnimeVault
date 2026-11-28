@@ -1,19 +1,15 @@
 package com.sergey.animevault.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,8 +33,8 @@ fun VaultLogoMark(modifier: Modifier = Modifier) {
 @Composable
 fun AnimeBrandTitle(subtitle: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        VaultLogoMark()
-        Spacer(Modifier.width(VaultSpacing.md))
+        VaultLogoMark(Modifier.size(32.dp))
+        Spacer(Modifier.width(VaultSpacing.sm))
         Column(Modifier.weight(1f)) {
             Text(
                 text = "AnimeVault",
@@ -46,22 +42,13 @@ fun AnimeBrandTitle(subtitle: String) {
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleLarge,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.84f)),
-                )
-                Spacer(Modifier.width(VaultSpacing.xs))
-                Text(
-                    text = subtitle.uppercase(),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            if (subtitle.isNotBlank()) Text(
+                text = subtitle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

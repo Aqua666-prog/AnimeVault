@@ -231,6 +231,12 @@ fun VaultTopBarAction(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
 ) {
+    if (!com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) {
+        IconButton(onClick = onClick, modifier = modifier.size(VaultSize.touchTarget)) {
+            Icon(icon, contentDescription, modifier = Modifier.size(22.dp), tint = tint)
+        }
+        return
+    }
     VaultInteractivePanel(
         modifier = modifier.padding(horizontal = VaultSpacing.xxs),
         onClick = onClick,
