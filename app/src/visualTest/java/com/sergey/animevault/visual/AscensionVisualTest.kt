@@ -4,6 +4,16 @@ import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Downloading
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.ui.test.onNodeWithTag
+import com.sergey.animevault.ui.navigation.VaultRootNavItem
+import com.sergey.animevault.ui.navigation.VaultBottomNavigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -120,6 +130,32 @@ class AscensionVisualTest {
     }
 
     @Test
+    fun homeWithNavigation() {
+        var destination = ""
+        snapshot("home-with-navigation") {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    HomeScreen(HomePreviewCases().values.elementAt(1),
+                        onOpenOffline = {}, onOpenOnline = {}, onOpenClips = {},
+                        onOpenSettings = {}, onOpenStatistics = {}, onOpenLocalTitle = {},
+                        onPlayLocalEpisode = {}, onOpenOnlineTitle = { _, _ -> },
+                        onPlayOnlineEpisode = { _, _, _ -> }, onDiscoverTitle = {},
+                        onRefresh = {}, onNextFeatured = {}, onToggleFavorite = {})
+                }
+                VaultBottomNavigation(listOf(
+                    VaultRootNavItem("home", "Главная", Icons.Outlined.Home),
+                    VaultRootNavItem("catalog", "Каталог", Icons.Outlined.Search),
+                    VaultRootNavItem("library", "Библиотека", Icons.Outlined.VideoLibrary),
+                    VaultRootNavItem("downloads", "Загрузки", Icons.Outlined.Downloading),
+                    VaultRootNavItem("settings", "Настройки", Icons.Outlined.Settings),
+                ), "home") { destination = it }
+            }
+        }
+        compose.onNodeWithTag("vault-route-catalog").assertIsDisplayed().performClick()
+        compose.runOnIdle { org.junit.Assert.assertEquals("catalog", destination) }
+    }
+
+    @Test
     fun catalog() = snapshot("catalog", preset = GraphicsPreset.PERFORMANCE) {
         Catalog(CatalogPreviewCases().values.first())
     }
@@ -209,11 +245,16 @@ class AscensionVisualTest {
 
     @Test
     @Config(qualifiers = "ru-rRU-w320dp-h640dp-mdpi")
-    fun titleLargeFont() = snapshot("title-large-font", theme = VaultThemeMode.EUTHYMIA, fontScale = 2f) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            UnifiedTitleOverview(TitlePreviewModels().values.elementAt(2), "Смотреть", {},
-                onOpenLocal = {}, onOpenOnline = { _, _ -> })
+    fun titleLargeFont() {
+        var played = false
+        snapshot("title-large-font", theme = VaultThemeMode.EUTHYMIA, fontScale = 2f) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                UnifiedTitleOverview(TitlePreviewModels().values.elementAt(2), "Смотреть", { played = true },
+                    onOpenLocal = {}, onOpenOnline = { _, _ -> })
+            }
         }
+        compose.onNodeWithText("Смотреть").performScrollTo().assertIsDisplayed().performClick()
+        compose.runOnIdle { org.junit.Assert.assertTrue(played) }
     }
 
     @Test
