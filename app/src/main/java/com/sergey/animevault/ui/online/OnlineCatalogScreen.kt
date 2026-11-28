@@ -310,7 +310,7 @@ fun OnlineCatalogScreen(
                     value = uiState.query,
                     onValueChange = onQueryChange,
                     placeholder = uiState.searchHint.ifBlank { "Название аниме или сезон" },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     onFocusChanged = { focused ->
                         if (focused != searchFocused) {
                             searchFocused = focused
@@ -321,7 +321,7 @@ fun OnlineCatalogScreen(
                 // Keep the source and most-used actions in one row; list/grid also
                 // remains available in the overflow menu on narrow screens.
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.md),
                     horizontalArrangement = Arrangement.spacedBy(VaultSpacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1534,14 +1534,14 @@ private fun OnlineReleaseListCard(
     VaultInteractivePanel(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        role = VaultSurfaceRole.Card,
-        shape = RoundedCornerShape(VaultRadius.large),
+        role = VaultSurfaceRole.Quiet,
+        shape = MaterialTheme.shapes.medium,
         accent = accent,
     ) {
-        Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(
-                modifier = Modifier.size(width = 82.dp, height = 118.dp),
-                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.size(width = 72.dp, height = 108.dp),
+                shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 if (release.posterUrl != null) {
@@ -1608,7 +1608,8 @@ private fun OnlineReleaseListCard(
 private fun OnlineReleaseGridCard(release: OnlineReleaseCard, onClick: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.xs)) {
         VaultPosterCard(animeTitle(release), release.posterUrl, onClick, Modifier.fillMaxWidth(),
-            metadata = listOfNotNull(release.year?.toString(), release.type).joinToString(" · "),
+            metadata = listOfNotNull(release.year?.toString(), release.type,
+                release.episodeCount?.let { "$it сер." }).joinToString(" · "),
             badge = if (release.isOngoing) "Выходит" else null,
             sharedKey = VaultSharedPosterKey("online:${release.providerId}", release.id),
             imageFirst = true)
@@ -1653,7 +1654,7 @@ private fun OnlineCatalogLoading(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(0.67f),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.small,
                 )
                 Spacer(Modifier.height(8.dp))
                 VaultSkeletonBlock(

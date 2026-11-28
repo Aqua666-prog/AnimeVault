@@ -219,7 +219,7 @@ fun LibraryHubScreen(
                 items(3) { VaultSkeletonBlock(Modifier.fillMaxWidth().height(160.dp), RoundedCornerShape(12.dp)) }
             }
             tab == LibraryHubTab.CONTINUE && state.continueWatching.isNotEmpty() -> LazyVerticalGrid(
-                state = continueGrid, columns = GridCells.Adaptive(264.dp * fontScale), modifier = Modifier.fillMaxSize().padding(padding),
+                state = continueGrid, columns = GridCells.Adaptive(204.dp * fontScale), modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
@@ -243,7 +243,7 @@ fun LibraryHubScreen(
                         actionLabel = "Управлять библиотекой", onAction = onManageOnline)
                 }
             }
-            else -> LazyVerticalGrid(state = titleGrid, columns = GridCells.Adaptive(144.dp * fontScale), modifier = Modifier.fillMaxSize().padding(padding),
+            else -> LazyVerticalGrid(state = titleGrid, columns = GridCells.Adaptive(132.dp * fontScale), modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 // Filtered lists lead with their own content; the All and Continue tabs

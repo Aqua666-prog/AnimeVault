@@ -12,7 +12,9 @@ class VaultPalettesTest {
         assertEquals(EditorialBackground, scheme.background)
         assertEquals(EditorialGold, scheme.primary)
         assertEquals(scheme.primary, scheme.secondary)
-        assertNotEquals(VaultLemon, scheme.secondary)
+        assertNotEquals(Color(0xFFD9FF4A), scheme.secondary)
+        assertEquals(scheme.primary, VaultVioletBright)
+        assertEquals(scheme.secondary, VaultLemon)
         fun contrast(a: Color, b: Color): Float {
             val x = a.luminance(); val y = b.luminance()
             return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f)

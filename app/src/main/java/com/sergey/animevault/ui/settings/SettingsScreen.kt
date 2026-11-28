@@ -353,14 +353,7 @@ fun SettingsScreen(
                             modifier = Modifier.clickable(onClick = notificationAccess.request),
                         )
                     }
-                    item {
-                        Text(
-                            text = "Настройте AnimeVault как единое медиапространство: от поведения плеера до глубины интерфейса.",
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    item { SectionTitle("Настройки приложения") }
                     items(SettingsCategory.entries, key = SettingsCategory::name) { category ->
                         SettingsCategoryItem(
                             category = category,
@@ -1001,11 +994,11 @@ private fun SettingsCategoryItem(
             supportingContent = { Text(category.description) },
             leadingContent = {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
                     contentColor = MaterialTheme.colorScheme.primary,
                 ) {
-                    Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                         Icon(category.icon(), contentDescription = null)
                     }
                 }
@@ -1295,9 +1288,9 @@ private fun SettingsCard(content: @Composable () -> Unit) {
     VaultPanel(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp),
-        role = VaultSurfaceRole.Card,
-        shape = RoundedCornerShape(22.dp),
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+        role = VaultSurfaceRole.Quiet,
+        shape = MaterialTheme.shapes.medium,
     ) {
         content()
     }

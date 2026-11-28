@@ -164,7 +164,6 @@ fun VaultSectionHeader(
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f)) {
-            com.sergey.animevault.ui.design.RaidenDivider(Modifier.padding(bottom=VaultSpacing.sm))
             Text(
                 text = title,
                 modifier = Modifier.semantics { heading() },
@@ -317,13 +316,13 @@ fun VaultStatusPill(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
+        shape = MaterialTheme.shapes.extraSmall,
         color = accent.copy(alpha = 0.095f),
         border = BorderStroke(VaultSize.hairline, accent.copy(alpha = 0.24f)),
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = accent,

@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.sergey.animevault.ui.design.raidenEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,15 +37,14 @@ fun VaultPosterCard(
     sharedKey: VaultSharedPosterKey? = null,
     imageFirst: Boolean = false,
 ) {
-    val raiden = com.sergey.animevault.ui.theme.LocalRaiden.current.enabled
     val artwork = remember(poster) { vaultTitleArtwork(providerPoster = poster) }
     val cardShape = MaterialTheme.shapes.large
     val styled = modifier.clip(if (imageFirst) MaterialTheme.shapes.small else cardShape)
         .then(if (imageFirst) Modifier else Modifier.background(MaterialTheme.colorScheme.surfaceContainer))
-        .then(if (raiden && !imageFirst) Modifier.raidenEdge() else Modifier)
+        .semantics(mergeDescendants = true) { }
         .vaultClickable(onClick = onClick)
         .then(if (imageFirst) Modifier else Modifier.padding(VaultSpacing.sm))
-    Column(styled, verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
+    Column(styled, verticalArrangement = Arrangement.spacedBy(VaultSpacing.xs)) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
             VaultArtwork(
                 sources = artwork,
@@ -51,11 +53,22 @@ fun VaultPosterCard(
                 contentDescription = null,
             )
             badge?.let {
-                VaultStatusPill(it, Modifier.align(Alignment.TopStart).padding(VaultSpacing.sm)
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(50)))
+                androidx.compose.material3.Surface(
+                    modifier = Modifier.align(Alignment.TopStart).padding(VaultSpacing.xs),
+                    shape = MaterialTheme.shapes.extraSmall,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Text(it, Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold)
+                }
             }
         }
-        Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        val largeText = LocalDensity.current.fontScale > 1.3f
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+            modifier = if (imageFirst && !largeText) Modifier.heightIn(min = 38.dp) else Modifier,
+            maxLines = if (largeText) 3 else 2, overflow = TextOverflow.Ellipsis)
         metadata?.takeIf(String::isNotBlank)?.let {
             Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
