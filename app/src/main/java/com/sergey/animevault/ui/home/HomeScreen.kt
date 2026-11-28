@@ -148,9 +148,14 @@ fun HomeScreen(
             item(key = "continue") {
                 Column {
                     VaultSectionHeader("Продолжить просмотр", "${uiState.continueWatching.size} незавершённых")
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(uiState.continueWatching, key = HomeContinueItem::stableKey) { item ->
-                            ContinueWatchingCard(item, { playContinue(item) })
+                    if (uiState.continueWatching.size == 1) {
+                        val item = uiState.continueWatching.single()
+                        HomeResumeRow(item, { playContinue(item) }, Modifier.padding(horizontal = VaultSpacing.lg))
+                    } else {
+                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(uiState.continueWatching, key = HomeContinueItem::stableKey) { item ->
+                                ContinueWatchingCard(item, { playContinue(item) })
+                            }
                         }
                     }
                 }
@@ -284,6 +289,34 @@ private fun HomeHero(
     val visibleDetails = details?.takeIf { it.providerId == featured?.providerId && it.id == featured?.id }
     val resume = uiState.continueWatching.filterIsInstance<HomeContinueItem.Online>()
         .firstOrNull { it.providerId == featured?.providerId && it.releaseId == featured?.id }
+    // The same title already has its own resume action above. Keep details/favorite/next
+    // available without repeating an entire feature and a second playback action.
+    if (resume != null && featured != null) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Column(Modifier.padding(VaultSpacing.md)) {
+                Text("Рекомендация уже в просмотре", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(animeTitle(featured), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    VaultTopBarAction(Icons.Outlined.Info, "О тайтле", { onOpenTitle(featured.providerId, featured.id) })
+                    if (visibleDetails != null) {
+                        val favorite = "${visibleDetails.providerId}|${visibleDetails.id}" in uiState.onlineFavoriteKeys
+                        VaultTopBarAction(if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
+                            if (favorite) "Убрать из библиотеки" else "Добавить в библиотеку", onFavorite)
+                    }
+                }
+                if (feed.releases.size > 1) TextButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+                    Text("Другая рекомендация")
+                    Icon(Icons.Outlined.ChevronRight, contentDescription = null)
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth()) {
         HomeSpotlight(
             title = featured?.let { animeTitle(it) } ?: if (feed.loading) "Выбираем историю для вас" else "Ваша следующая история",
@@ -412,10 +445,41 @@ private fun HomeDiscoveryShelf(title: String, items: List<TenraiCatalogItem>, su
     }
 }
 
+/** Single unfinished episode gets a full-width, immediately actionable row. */
+@Composable
+private fun HomeResumeRow(item: HomeContinueItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val title = animeTitle(item)
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    Surface(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+        .semantics(mergeDescendants = true) { contentDescription = "Продолжить $title, ${continueSubtitle(item)}" }
+        .vaultClickable(onClick = onClick),
+        color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large) {
+        Row(Modifier.padding(VaultSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(VaultSpacing.md),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(if (largeText) 64.dp else 112.dp).aspectRatio(16f / 10f)
+                .clip(MaterialTheme.shapes.small)) {
+                VaultArtwork(vaultTitleArtwork(providerPoster = item.posterUri), Modifier.fillMaxSize())
+                Surface(Modifier.align(Alignment.Center), color = Color.Black.copy(alpha = .8f),
+                    shape = RoundedCornerShape(50)) {
+                    Icon(Icons.Outlined.PlayArrow, null, Modifier.padding(8.dp).size(20.dp), tint = Color.White)
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(VaultSpacing.xs)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = if (largeText) 3 else 2, overflow = TextOverflow.Ellipsis)
+                Text(continueSubtitle(item), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WatchProgressBar(item.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress))
+            }
+        }
+    }
+}
+
 @Composable
 fun ContinueWatchingCard(item: HomeContinueItem, onClick: () -> Unit, modifier: Modifier = Modifier, fillAvailableWidth: Boolean = false) {
     val displayTitle = animeTitle(item)
-    val cardWidth = 204.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+    val cardWidth = 244.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     Column((if (fillAvailableWidth) modifier.fillMaxWidth() else modifier.width(cardWidth)).clip(RoundedCornerShape(VaultRadius.small))
         .semantics(mergeDescendants = true) { contentDescription = "Продолжить $displayTitle, ${continueSubtitle(item)}" }
         .vaultClickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {

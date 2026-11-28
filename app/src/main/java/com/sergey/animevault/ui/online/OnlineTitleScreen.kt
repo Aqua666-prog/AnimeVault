@@ -97,6 +97,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.sergey.animevault.data.download.DownloadEntry
+import com.sergey.animevault.ui.downloads.hasMeasuredDownloadProgress
 import com.sergey.animevault.data.download.DownloadStatus
 import com.sergey.animevault.data.metadata.AnimeThemeInfo
 import com.sergey.animevault.data.metadata.AnimeThemeKind
@@ -1143,21 +1144,21 @@ internal fun OnlineEpisodeCard(
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.medium)
             .vaultClickable(enabled = episode.hasStream, onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = if (progress.isCompleted) MaterialTheme.colorScheme.surface else LocalVaultColors.current.card,
 
     ) {
         Row(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
                     .width(if (LocalDensity.current.fontScale > 1.3f) 48.dp else 80.dp)
-                    .height(72.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .height(56.dp)
+                    .clip(MaterialTheme.shapes.small)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
@@ -1193,7 +1194,7 @@ internal fun OnlineEpisodeCard(
                     )
                 }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = episode.ordinal?.let { "Серия ${formatEpisodeNumber(it)}" } ?: "Серия",
@@ -1256,7 +1257,20 @@ internal fun OnlineEpisodeCard(
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.86f),
                     modifier = Modifier.padding(top = 3.dp),
                 )
-                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = when {
+                        download?.status == DownloadStatus.COMPLETED -> "офлайн"
+                        download != null && download.status in setOf(
+                            DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED, DownloadStatus.RESOLVING,
+                            DownloadStatus.RETRY_WAIT, DownloadStatus.VERIFYING,
+                        ) -> if (hasMeasuredDownloadProgress(download)) "${download.progressPercent.toInt()}%" else "Загрузка"
+                        episode.streams.size > 1 -> "${episode.streams.size} вариантов"
+                        else -> if (episode.hasStream) formatDuration(episode.durationMs) else "нет видео"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (download?.status == DownloadStatus.COMPLETED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
                 WatchProgressBar(
                     progress = progress.fraction,
                     modifier = Modifier
@@ -1265,7 +1279,7 @@ internal fun OnlineEpisodeCard(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Column(Modifier.width(64.dp), horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End) {
                 Box {
                     IconButton(onClick = { showMenu = true }) { Icon(Icons.Outlined.MoreVert, "Действия с серией") }
                     DropdownMenu(showMenu, { showMenu = false }) {
@@ -1283,19 +1297,7 @@ internal fun OnlineEpisodeCard(
                     onResume = onResumeDownload,
                     onRemove = onRemoveDownload,
                 )
-                Text(
-                    text = when {
-                        download?.status == DownloadStatus.COMPLETED -> "офлайн"
-                        download != null && download.status in setOf(
-                            DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED, DownloadStatus.RESOLVING,
-                            DownloadStatus.RETRY_WAIT, DownloadStatus.VERIFYING,
-                        ) -> "${download.progressPercent.toInt()}%"
-                        episode.streams.size > 1 -> "${episode.streams.size} вариантов"
-                        else -> if (episode.hasStream) formatDuration(episode.durationMs) else "нет видео"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (download?.status == DownloadStatus.COMPLETED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+
             }
         }
     }

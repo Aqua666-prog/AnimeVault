@@ -822,9 +822,9 @@ internal fun EpisodeCard(
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.medium)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.82f)
         } else {
@@ -837,7 +837,7 @@ internal fun EpisodeCard(
         ),
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClick) {
@@ -856,7 +856,7 @@ internal fun EpisodeCard(
                 },
             )
             }
-            Spacer(Modifier.size(12.dp))
+            Spacer(Modifier.size(4.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = episodeLabel(episode),
@@ -882,7 +882,11 @@ internal fun EpisodeCard(
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.86f),
                     modifier = Modifier.padding(top = 3.dp),
                 )
-                Spacer(Modifier.height(7.dp))
+                Text(formatDuration(episode.durationMs), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (selectionMode && selected) Text("Выбрано", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(6.dp))
                 WatchProgressBar(
                     progress = episode.progressFraction,
                     modifier = Modifier
@@ -890,7 +894,7 @@ internal fun EpisodeCard(
                         .height(5.dp),
                 )
             }
-            Column(Modifier.width(72.dp), horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End) {
                 if (!selectionMode) Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Действия с серией") }
                     DropdownMenu(menu, { menu = false }) {
@@ -900,8 +904,6 @@ internal fun EpisodeCard(
                         DropdownMenuItem(text = { Text("Выбрать для группировки") }, onClick = { menu = false; onLongClick() })
                     }
                 }
-                Text(if (selectionMode && selected) "Выбрано" else if (episode.isCompleted) "Просмотрено" else formatDuration(episode.durationMs),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
