@@ -21,13 +21,16 @@ class AppearancePersistenceTest {
             } }
         }.commit()
     }
-    @Test fun everyEditionAppliesImmediatelyAndSurvivesNewReader() {
-        val store = UiPreferences(context)
+    @Test fun everyLegacyEditionMigratesWithoutLosingOtherSettings() {
         VaultThemeMode.entries.forEach { mode ->
+            disk.edit().putString("theme_mode", mode.name).putBoolean("dynamic_artwork", true).commit()
+            val store = UiPreferences(context)
+            assertEquals(VaultThemeMode.VAULT, store.appearance.value.theme)
+            assertTrue(store.appearance.value.dynamicArtwork)
             store.setThemeMode(mode)
-            assertEquals(mode, store.appearance.value.theme)
+            assertEquals(VaultThemeMode.VAULT, store.appearance.value.theme)
             assertTrue(disk.edit().commit())
-            assertEquals(mode, UiPreferences(context).appearance.value.theme)
+            assertEquals(VaultThemeMode.VAULT, UiPreferences(context).appearance.value.theme)
         }
     }
     @Test fun unknownValueKeepsOtherPreferences() {
@@ -41,7 +44,7 @@ class AppearancePersistenceTest {
         store.setThemeMode(VaultThemeMode.MUSOU)
         store.setDecorativeAnimations(false)
         val restored = UiPreferences(context).appearance.value
-        assertEquals(VaultThemeMode.MUSOU, restored.theme)
+        assertEquals(VaultThemeMode.VAULT, restored.theme)
         assertFalse(restored.allowDecorativeMotion(true))
     }
 }

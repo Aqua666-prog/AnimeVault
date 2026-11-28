@@ -18,19 +18,19 @@ import org.junit.Assert.*
 
 class RaidenUiTest {
     @get:Rule val compose = createComposeRule()
-    @Test fun selectionChangesThemeWithoutRestart() {
-        var selected by mutableStateOf(VaultThemeMode.VAULT)
+    @Test fun retiredThemeSelectionIsNotExposed() {
+        var selectionCount = 0
         compose.setContent {
-            AnimeVaultTheme(AppearanceSettings(theme = selected, motion = VaultMotionMode.OFF)) {
-                Column(Modifier.verticalScroll(rememberScrollState())) { VaultThemePicker(selected) { selected = it } }
+            AnimeVaultTheme(AppearanceSettings(theme = VaultThemeMode.MUSOU, motion = VaultMotionMode.OFF)) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    VaultThemePicker(VaultThemeMode.MUSOU) { selectionCount++ }
+                }
             }
         }
-        compose.onNodeWithText("Обитель Эвтюмии").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(VaultThemeMode.EUTHYMIA, selected) }
-        screenshot("euthymia")
-        compose.onNodeWithText("Мусо но Хитотати").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(VaultThemeMode.MUSOU, selected) }
-        screenshot("musou")
+        compose.onNodeWithText("AnimeVault Editorial").assertIsDisplayed()
+        compose.onNodeWithText("Обитель Эвтюмии").assertDoesNotExist()
+        compose.onNodeWithText("Мусо но Хитотати").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(0, selectionCount) }
     }
     @Test fun disabledDecorationSkipsSplashAndKeepsContent() {
         var finished by mutableStateOf(false)

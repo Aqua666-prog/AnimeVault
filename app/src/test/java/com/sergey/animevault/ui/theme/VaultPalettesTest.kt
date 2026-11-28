@@ -22,16 +22,15 @@ class VaultPalettesTest {
         assertTrue(contrast(scheme.primary, scheme.background) >= 4.5f)
     }
 
-    @Test fun midnightIsDistinctAndOledRemainsBlack() {
+    @Test fun everyLegacyPaletteResolvesToEditorial() {
         val vault = vaultStaticColorScheme(VaultThemeMode.VAULT)
-        val midnight = vaultStaticColorScheme(VaultThemeMode.MIDNIGHT)
-        val oled = vaultStaticColorScheme(VaultThemeMode.OLED)
-        assertNotEquals(vault.background, midnight.background)
-        assertNotEquals(vault.primary, midnight.primary)
-        assertEquals(Color.Black, oled.background)
-        assertNotEquals(oled.background, oled.surfaceContainer)
-        assertEquals(vault.background, vaultStaticColorScheme(VaultThemeMode.DYNAMIC).background)
-        assertEquals(vault.primary, vaultStaticColorScheme(VaultThemeMode.DYNAMIC).primary)
+        VaultThemeMode.entries.forEach { mode ->
+            val restored = vaultStaticColorScheme(mode)
+            assertEquals(vault.background, restored.background)
+            assertEquals(vault.primary, restored.primary)
+            assertEquals(vault.secondary, restored.secondary)
+            assertEquals(vault.surfaceContainer, restored.surfaceContainer)
+        }
     }
 
     @Test fun staticPaletteTextPairsMeetNormalTextContrast() {

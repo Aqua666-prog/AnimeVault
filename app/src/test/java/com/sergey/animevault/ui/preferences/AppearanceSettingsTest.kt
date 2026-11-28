@@ -45,7 +45,10 @@ class AppearanceSettingsTest {
         assertThat(defaults.subtitlesEnabled).isTrue()
     }
     @Test fun storedThemesAndMotionPolicy() {
-        VaultThemeMode.entries.forEach { assertThat(storedVaultTheme(it.name)).isEqualTo(it) }
+        VaultThemeMode.entries.forEach {
+            assertThat(storedVaultTheme(it.name)).isEqualTo(VaultThemeMode.VAULT)
+            assertThat(it.isRaiden).isFalse()
+        }
         listOf(null, "", "future").forEach { assertThat(storedVaultTheme(it)).isEqualTo(VaultThemeMode.VAULT) }
         VaultMotionMode.entries.forEach { motion ->
             val settings = AppearanceSettings(motion = motion)
