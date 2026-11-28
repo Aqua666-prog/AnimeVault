@@ -14,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,13 +46,21 @@ fun VaultWatchSummary(
         accent = accent,
     ) {
         Column(Modifier.padding(horizontal = VaultSpacing.lg, vertical = 14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
-            ) {
-                WatchMetric("Просмотрено", "$safeCompleted / $total", Modifier.weight(1f), accent)
-                WatchMetric("В процессе", safeInProgress.toString(), Modifier.weight(1f), MaterialTheme.colorScheme.secondary)
-                WatchMetric("Осталось", remaining.toString(), Modifier.weight(1f), MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Прогресс просмотра", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(VaultSpacing.sm))
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
+                    WatchMetric("Просмотрено", "$safeCompleted / $total", Modifier.fillMaxWidth(), accent)
+                    WatchMetric("В процессе", safeInProgress.toString(), Modifier.fillMaxWidth(), MaterialTheme.colorScheme.onSurface)
+                    WatchMetric("Осталось", remaining.toString(), Modifier.fillMaxWidth(), MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
+                    WatchMetric("Просмотрено", "$safeCompleted / $total", Modifier.weight(1f), accent)
+                    WatchMetric("В процессе", safeInProgress.toString(), Modifier.weight(1f), MaterialTheme.colorScheme.onSurface)
+                    WatchMetric("Осталось", remaining.toString(), Modifier.weight(1f), MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Spacer(Modifier.height(VaultSpacing.md))
             Box(
@@ -60,7 +68,7 @@ fun VaultWatchSummary(
                     .fillMaxWidth()
                     .height(VaultSize.progress)
                     .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f),
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
                         RoundedCornerShape(50),
                     ),
             ) {
@@ -69,9 +77,7 @@ fun VaultWatchSummary(
                         .fillMaxWidth(fraction)
                         .height(VaultSize.progress)
                         .background(
-                            Brush.horizontalGradient(
-                                listOf(accent, MaterialTheme.colorScheme.secondary.copy(alpha = 0.86f)),
-                            ),
+                            accent,
                             RoundedCornerShape(50),
                         ),
                 )

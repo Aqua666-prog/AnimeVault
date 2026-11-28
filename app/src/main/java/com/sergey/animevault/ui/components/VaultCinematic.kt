@@ -72,7 +72,7 @@ fun VaultAdaptiveHero(
         rememberHazeState()
     } else null
     val colors = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).raidenEdge()) {
+    BoxWithConstraints(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         val expanded = maxWidth >= 600.dp
         val stacked = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.3f
         val backdropHeight = if (compact) { if (expanded) 260.dp else 220.dp } else if (cinematic) { if (expanded) 250.dp else 160.dp } else if (expanded) 360.dp else 290.dp
@@ -97,7 +97,7 @@ fun VaultAdaptiveHero(
         }
         val topSpace = when {
             compact || (stacked && backdropSources.isEmpty()) -> 24.dp
-            cinematic -> if (backdropSources.isEmpty()) VaultSpacing.lg else backdropHeight - 48.dp
+            cinematic -> if (backdropSources.isEmpty()) VaultSpacing.lg else if (stacked) backdropHeight - 32.dp else backdropHeight - 80.dp
             expanded -> 144.dp
             else -> 80.dp
         }
@@ -105,7 +105,7 @@ fun VaultAdaptiveHero(
             val posterContent: @Composable () -> Unit = {
                 VaultArtwork(posterSources,
                     posterModifier.width(if (compact) { if (expanded) 120.dp else 88.dp } else if (cinematic) { if (expanded) 128.dp else 88.dp } else if (expanded) 144.dp else 104.dp).aspectRatio(2f / 3f)
-                        .clip(RoundedCornerShape(VaultRadius.small)),
+                        .clip(MaterialTheme.shapes.small),
                     contentDescription = posterContentDescription.takeIf { it.isNotBlank() })
             }
             val titleContent: @Composable () -> Unit = {
@@ -150,14 +150,14 @@ fun VaultAdaptiveHero(
                     titleContent()
                 }
             } else {
-                Row(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.xl),
-                    horizontalArrangement = Arrangement.spacedBy(VaultSpacing.lg)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
                     posterContent()
                     Box(Modifier.weight(1f)) { titleContent() }
                 }
             }
             Spacer(Modifier.height(if (cinematic) VaultSpacing.md else 18.dp))
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) { actions() }
+            Column(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg)) { actions() }
             Spacer(Modifier.height(8.dp))
         }
     }

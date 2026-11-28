@@ -213,14 +213,19 @@ fun DownloadsScreen(
 
 @Composable
 private fun DownloadsOverview(overview: DownloadOverview) {
+    VaultPanel(role = VaultSurfaceRole.Card, modifier = Modifier.fillMaxWidth()) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = VaultSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(VaultSpacing.md),
+        modifier = Modifier.fillMaxWidth().padding(VaultSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
     ) {
         Text("Офлайн-коллекция", style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() })
-        Text(formatBytes(overview.storedBytes), style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
+            Icon(Icons.Outlined.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(formatBytes(overview.storedBytes), style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        }
         Text("Объём готовых файлов · ${overview.readyCount} серий",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Metrics describe actual queue states, not a synthetic aggregate percentage.
@@ -236,6 +241,7 @@ private fun DownloadsOverview(overview: DownloadOverview) {
                 }
             }
         }
+    }
     }
 }
 

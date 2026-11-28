@@ -140,15 +140,14 @@ fun HomeScreen(
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     LazyColumn(
         modifier = Modifier.fillMaxSize().graphicsLayer { alpha = entrance.value }, contentPadding = PaddingValues(bottom = VaultSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item(key = "hero") {
-            HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured,
-                onToggleFavorite, onOpenOffline, onOpenClips, onOpenSettings, onOpenStatistics)
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item(key = "home-header") {
+            HomeHeader(onOpenOnline, onOpenOffline, onOpenClips, onOpenSettings, onOpenStatistics)
         }
         if (uiState.continueWatching.isNotEmpty()) {
             item(key = "continue") {
                 Column {
-                    VaultSectionHeader("Продолжить просмотр")
+                    VaultSectionHeader("Продолжить просмотр", "${uiState.continueWatching.size} незавершённых")
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(uiState.continueWatching, key = HomeContinueItem::stableKey) { item ->
                             ContinueWatchingCard(item, { playContinue(item) })
@@ -156,6 +155,9 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+        item(key = "hero") {
+            HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured, onToggleFavorite)
         }
         if (feed.today.isNotEmpty()) item(key = "today") {
             HomeDiscoveryShelf("Новые серии", feed.today, "Сегодня по расписанию", onDiscoverTitle)
@@ -242,27 +244,14 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeHero(
-    uiState: HomeUiState,
+private fun HomeHeader(
     onOpenCatalog: () -> Unit,
-    onOpenTitle: (String, String) -> Unit,
-    onPlay: (String, String, String) -> Unit,
-    onNext: () -> Unit,
-    onFavorite: () -> Unit,
     onOpenOffline: () -> Unit,
     onOpenClips: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenStatistics: () -> Unit,
 ) {
-    val feed = uiState.discovery
-    val featured = feed.featured
-    val details = feed.featuredDetails
-    // Only use details belonging to the visible release while asynchronous metadata updates arrive.
-    val visibleDetails = details?.takeIf { it.providerId == featured?.providerId && it.id == featured?.id }
-    val resume = uiState.continueWatching.filterIsInstance<HomeContinueItem.Online>()
-        .firstOrNull { it.providerId == featured?.providerId && it.releaseId == featured?.id }
     var showMenu by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = VaultSpacing.lg, vertical = VaultSpacing.xs),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { AnimeBrandTitle("Что посмотрим?") }
@@ -277,6 +266,25 @@ private fun HomeHero(
                 }
             }
         }
+}
+
+@Composable
+private fun HomeHero(
+    uiState: HomeUiState,
+    onOpenCatalog: () -> Unit,
+    onOpenTitle: (String, String) -> Unit,
+    onPlay: (String, String, String) -> Unit,
+    onNext: () -> Unit,
+    onFavorite: () -> Unit,
+) {
+    val feed = uiState.discovery
+    val featured = feed.featured
+    val details = feed.featuredDetails
+    // Only use details belonging to the visible release while asynchronous metadata updates arrive.
+    val visibleDetails = details?.takeIf { it.providerId == featured?.providerId && it.id == featured?.id }
+    val resume = uiState.continueWatching.filterIsInstance<HomeContinueItem.Online>()
+        .firstOrNull { it.providerId == featured?.providerId && it.releaseId == featured?.id }
+    Column(Modifier.fillMaxWidth()) {
         HomeSpotlight(
             title = featured?.let { animeTitle(it) } ?: if (feed.loading) "Выбираем историю для вас" else "Ваша следующая история",
             artwork = if (featured == null) emptyList() else feed.featuredArtwork.ifEmpty { vaultTitleArtwork(providerPoster = featured.posterUrl) },
