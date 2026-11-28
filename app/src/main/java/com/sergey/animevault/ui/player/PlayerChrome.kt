@@ -53,16 +53,16 @@ internal fun PlayerChromeScrims(modifier: Modifier = Modifier) {
             .background(
                 Brush.verticalGradient(
                     0.0f to Color.Black.copy(alpha = 0.88f),
-                    0.16f to Color.Black.copy(alpha = 0.12f),
+                    0.16f to Color.Black.copy(alpha = 0.25f),
                     0.50f to Color.Transparent,
-                    0.78f to Color.Black.copy(alpha = 0.08f),
-                    1.0f to Color.Black.copy(alpha = 0.92f),
+                    0.78f to Color.Black.copy(alpha = 0.28f),
+                    1.0f to Color.Black.copy(alpha = 0.96f),
                 ),
             ),
     )
 }
 
-/** Small glassy player action. The active state keeps the chrome quiet but legible. */
+/** Quiet, high-contrast player action; keep the existing touch target and placement. */
 @Composable
 internal fun PlayerChromeButton(
     icon: ImageVector,
@@ -74,15 +74,15 @@ internal fun PlayerChromeButton(
     val tint = if (active) LocalVaultColors.current.action else Color.White
     Surface(
         modifier = modifier,
-        color = (if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) MaterialTheme.colorScheme.surface else Color.Black).copy(alpha = if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) .90f else .78f),
+        color = Color.Black.copy(alpha = .84f),
         contentColor = tint,
-        shape = RoundedCornerShape(VaultRadius.small),
+        shape = CircleShape,
         border = BorderStroke(
             1.dp,
-            if (active) LocalVaultColors.current.action.copy(alpha = 0.34f)
-            else Color.Transparent,
+            if (active) LocalVaultColors.current.action.copy(alpha = 0.70f)
+            else Color.White.copy(alpha = 0.16f),
         ),
-        shadowElevation = 2.dp,
+        shadowElevation = 0.dp,
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(VaultSize.touchTarget)) {
             Icon(icon, contentDescription = contentDescription, tint = tint)
@@ -131,11 +131,11 @@ internal fun PlayerNowPlayingBar(
 ) {
     Surface(
         modifier = modifier,
-        color = (if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) MaterialTheme.colorScheme.surface else Color.Black).copy(alpha = if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) .94f else .84f),
+        color = Color.Black.copy(alpha = .90f),
         contentColor = Color.White,
         shape = RoundedCornerShape(VaultRadius.medium),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
-        shadowElevation = 2.dp,
+        shadowElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
@@ -151,10 +151,10 @@ internal fun PlayerNowPlayingBar(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = Color.White,
                 )
                 subtitle?.takeIf(String::isNotBlank)?.let {
                     Spacer(Modifier.size(2.dp))
@@ -186,11 +186,11 @@ internal fun PlayerPauseInfoOverlay(
     if (window.screenWidthDp < 600 || window.screenHeightDp < 480) return
     Surface(
         modifier = modifier.widthIn(max = 330.dp),
-        color = (if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) MaterialTheme.colorScheme.surface else Color.Black).copy(alpha = if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled) .94f else .84f),
+        color = Color.Black.copy(alpha = .90f),
         contentColor = Color.White,
         shape = RoundedCornerShape(VaultRadius.large),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
-        shadowElevation = 4.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
