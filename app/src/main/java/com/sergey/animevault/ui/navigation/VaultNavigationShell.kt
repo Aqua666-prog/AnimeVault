@@ -1,6 +1,11 @@
 package com.sergey.animevault.ui.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
+import com.sergey.animevault.ui.theme.vaultMotionDuration
+import com.sergey.animevault.ui.design.VaultMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
@@ -60,7 +65,14 @@ fun VaultBottomNavigation(items: List<VaultRootNavItem>, currentRoute: String?, 
         ) {
             items.forEach { item ->
                 val selected = currentRoute == item.route
-                val tint = if (selected) colors.primary else colors.onSurfaceVariant
+                val tint by animateColorAsState(
+                    if (selected) colors.primary else colors.onSurfaceVariant,
+                    tween(vaultMotionDuration(VaultMotion.fast)), label = "nav-label",
+                )
+                val indicator by animateColorAsState(
+                    if (selected) colors.primaryContainer else Color.Transparent,
+                    tween(vaultMotionDuration(VaultMotion.fast)), label = "nav-indicator",
+                )
                 Column(
                     modifier = Modifier.weight(1f).heightIn(min = 60.dp)
                         .testTag("vault-route-${item.route}")
@@ -71,7 +83,7 @@ fun VaultBottomNavigation(items: List<VaultRootNavItem>, currentRoute: String?, 
                 ) {
                     Box(
                         Modifier.width(44.dp).height(30.dp).background(
-                            if (selected) colors.primaryContainer else Color.Transparent,
+                            indicator,
                             RoundedCornerShape(8.dp),
                         ),
                         contentAlignment = Alignment.Center,

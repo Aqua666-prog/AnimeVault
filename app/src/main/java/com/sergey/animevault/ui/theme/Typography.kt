@@ -3,6 +3,8 @@ package com.sergey.animevault.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import com.sergey.animevault.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -45,19 +47,30 @@ val AnimeVaultTypography = Typography(
     labelSmall = vaultText(11, 15, FontWeight.Medium, 0.12f),
 )
 
-// Editorial hierarchy with Android's scalable, Cyrillic-capable font.
+// Unmodified OFL-licensed Manrope resources are bundled offline (regular, semibold, bold).
+private val EditorialFontFamily = FontFamily(
+    Font(R.font.manrope_regular, FontWeight.Normal),
+    Font(R.font.manrope_semibold, FontWeight.SemiBold),
+    Font(R.font.manrope_bold, FontWeight.Bold),
+)
+private fun editorialText(size: Int, lineHeight: Int, weight: FontWeight = FontWeight.Normal,
+    letterSpacing: Float = 0f) = vaultText(size, lineHeight, weight, letterSpacing)
+        .copy(fontFamily = EditorialFontFamily)
+
 val EditorialTypography = AnimeVaultTypography.copy(
-    displayLarge = vaultText(44, 49, FontWeight.Bold, -1.1f),
-    displayMedium = vaultText(36, 40, FontWeight.Bold, -.8f),
-    displaySmall = vaultText(30, 34, FontWeight.Bold, -.6f),
-    headlineLarge = vaultText(28, 32, FontWeight.Bold, -.5f),
-    headlineMedium = vaultText(24, 28, FontWeight.Bold, -.4f),
-    headlineSmall = vaultText(21, 25, FontWeight.Bold, -.25f),
-    titleLarge = vaultText(18, 23, FontWeight.SemiBold, -.2f),
-    titleMedium = vaultText(16, 21, FontWeight.SemiBold, -.1f),
-    bodyLarge = vaultText(16, 23),
-    bodyMedium = vaultText(14, 20),
-    bodySmall = vaultText(12, 17),
-    labelMedium = vaultText(12, 16, FontWeight.Medium),
-    labelSmall = vaultText(11, 14, FontWeight.Medium),
+    displayLarge = editorialText(44, 49, FontWeight.Bold, -1.1f),
+    displayMedium = editorialText(36, 40, FontWeight.Bold, -.8f),
+    displaySmall = editorialText(30, 34, FontWeight.Bold, -.6f),
+    headlineLarge = editorialText(28, 32, FontWeight.Bold, -.5f),
+    headlineMedium = editorialText(24, 28, FontWeight.Bold, -.4f),
+    headlineSmall = editorialText(21, 25, FontWeight.Bold, -.25f),
+    titleLarge = editorialText(18, 23, FontWeight.SemiBold, -.2f),
+    titleMedium = editorialText(16, 21, FontWeight.SemiBold, -.1f),
+    titleSmall = editorialText(14, 19, FontWeight.SemiBold),
+    bodyLarge = editorialText(16, 23),
+    bodyMedium = editorialText(14, 20),
+    bodySmall = editorialText(12, 17),
+    labelLarge = editorialText(14, 19, FontWeight.SemiBold),
+    labelMedium = editorialText(12, 16, FontWeight.Medium),
+    labelSmall = editorialText(11, 14, FontWeight.Medium),
 )

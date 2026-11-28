@@ -386,11 +386,11 @@ fun VaultPrimaryButton(
     val brand = LocalVaultColors.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val decoratedPress = com.sergey.animevault.ui.theme.LocalRaiden.current.dynamic &&
-        LocalVaultVisualSettings.current.decorativeAnimations && enabled && !loading
+    val decoratedPress = LocalVaultVisualSettings.current.decorativeAnimations &&
+        LocalVaultVisualSettings.current.motion == VaultMotionMode.FULL && enabled && !loading
     val buttonScale by animateFloatAsState(
-        if (pressed && decoratedPress) .975f else 1f,
-        tween(vaultMotionDuration(if (pressed) VaultMotion.pressIn else VaultMotion.pressOut)), label = "raiden-button-press")
+        if (pressed && decoratedPress) .985f else 1f,
+        tween(vaultMotionDuration(if (pressed) VaultMotion.pressIn else VaultMotion.pressOut)), label = "editorial-button-press")
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = VaultSize.touchTarget).scale(buttonScale),
