@@ -40,7 +40,7 @@ private fun vaultContainerColor(
 ): Color {
     val colors = MaterialTheme.colorScheme
     return when (role) {
-        VaultSurfaceRole.Quiet -> colors.surface.copy(alpha = 0.42f)
+        VaultSurfaceRole.Quiet -> colors.surface
         VaultSurfaceRole.Card -> LocalVaultColors.current.card
         VaultSurfaceRole.Glass -> colors.surface.copy(alpha = VaultAlpha.glass)
         VaultSurfaceRole.Elevated -> LocalVaultColors.current.elevated
@@ -54,15 +54,11 @@ private fun vaultBorder(
     accent: Color,
 ): BorderStroke? {
     val colors = MaterialTheme.colorScheme
-    if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled && role != VaultSurfaceRole.Quiet)
-        return BorderStroke(VaultSize.hairline, androidx.compose.ui.graphics.Brush.linearGradient(listOf(
-            com.sergey.animevault.ui.theme.LocalRaiden.current.gold.copy(alpha = .32f),
-            colors.outlineVariant.copy(alpha = .15f), accent.copy(alpha = .30f))))
     return when (role) {
         // Quiet/Card/Elevated surfaces are separated by tone and depth, not boxes around boxes.
         VaultSurfaceRole.Quiet,
-        VaultSurfaceRole.Card,
-        VaultSurfaceRole.Elevated -> null
+        VaultSurfaceRole.Card -> null
+        VaultSurfaceRole.Elevated -> BorderStroke(VaultSize.hairline, colors.outlineVariant)
 
         // Glass keeps a restrained edge so overlays remain legible over artwork.
         VaultSurfaceRole.Glass -> BorderStroke(
@@ -84,10 +80,10 @@ private fun vaultShadow(role: VaultSurfaceRole): Dp {
     if (visuals.effectivePreset == GraphicsPreset.PERFORMANCE) return 0.dp
     return when (role) {
         VaultSurfaceRole.Quiet -> 0.dp
-        VaultSurfaceRole.Card -> 1.dp
-        VaultSurfaceRole.Glass -> if (visuals.cinematicEffects) 5.dp else 2.dp
-        VaultSurfaceRole.Elevated -> if (visuals.cinematicEffects) 8.dp else 4.dp
-        VaultSurfaceRole.Accent -> 1.dp
+        VaultSurfaceRole.Card -> 0.dp
+        VaultSurfaceRole.Glass -> if (visuals.cinematicEffects) 2.dp else 0.dp
+        VaultSurfaceRole.Elevated -> 2.dp
+        VaultSurfaceRole.Accent -> 0.dp
     }
 }
 
@@ -107,7 +103,7 @@ fun VaultPanel(
         tonalElevation = 0.dp,
         shadowElevation = vaultShadow(role),
     ) {
-        Box(Modifier.raidenEdge(), content = content)
+        Box(content = content)
     }
 }
 
@@ -145,6 +141,6 @@ fun VaultInteractivePanel(
         tonalElevation = 0.dp,
         shadowElevation = vaultShadow(role),
     ) {
-        Box(Modifier.raidenEdge(), content = content)
+        Box(content = content)
     }
 }
