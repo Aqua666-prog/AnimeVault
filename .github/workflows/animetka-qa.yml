@@ -7,9 +7,11 @@ on:
       - 'feature/animetka-*'
       - 'feature/tenrai-*'
       - 'feature/ui-redesign-*'
+      - 'design/vault-editorial-v2'
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -36,6 +38,17 @@ jobs:
           GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
         run: python3 tools/restore-google-services.py
 
+      - name: Restore existing AnimeVault signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANIMEVAULT_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/animevault-debug.jks"
+          test -s "$RUNNER_TEMP/animevault-debug.jks"
+          echo "ANIMEVAULT_DEBUG_KEYSTORE=$RUNNER_TEMP/animevault-debug.jks" >> "$GITHUB_ENV"
+
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
@@ -46,11 +59,68 @@ jobs:
         run: ./gradlew --no-daemon lintDebug
 
       - name: Assemble debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        env:
+          ANIMEVAULT_DEBUG_STORE_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_STORE_PASSWORD }}
+          ANIMEVAULT_DEBUG_KEY_ALIAS: ${{ secrets.ANIMEVAULT_DEBUG_KEY_ALIAS }}
+          ANIMEVAULT_DEBUG_KEY_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_KEY_PASSWORD }}
+          KODIK_API_TOKEN: ${{ secrets.KODIK_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$ANIMEVAULT_DEBUG_STORE_PASSWORD"
+          test -n "$ANIMEVAULT_DEBUG_KEY_ALIAS"
+          test -n "$ANIMEVAULT_DEBUG_KEY_PASSWORD"
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK signer matches the restored key
+        env:
+          ANIMEVAULT_DEBUG_STORE_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_STORE_PASSWORD }}
+          ANIMEVAULT_DEBUG_KEY_ALIAS: ${{ secrets.ANIMEVAULT_DEBUG_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          keytool -exportcert -keystore "$ANIMEVAULT_DEBUG_KEYSTORE" -storepass:env ANIMEVAULT_DEBUG_STORE_PASSWORD -alias "$ANIMEVAULT_DEBUG_KEY_ALIAS" -file "$RUNNER_TEMP/qa-signer.der"
+          expected="$(sha256sum "$RUNNER_TEMP/qa-signer.der" | cut -d' ' -f1)"
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -gt 0
+          for apk in "${apks[@]}"; do
+            actual="$("$BUILD_TOOLS/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p')"
+            test "$actual" = "$expected" || { echo "::error::APK signer differs from the configured AnimeVault key"; exit 1; }
+          done
+          echo "APK matches the existing AnimeVault signing key."
+
+      - name: Download known-good main APK for Editorial compatibility check
+        if: github.ref == 'refs/heads/design/vault-editorial-v2'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46162053026
+          name: AnimeVault-debug-954eee266b9434d2d31b2bc0c4bd34f4d44c9c83
+          path: ${{ runner.temp }}/qa-main-reference
+
+      - name: Compare Editorial APK against the known-good main APK
+        if: github.ref == 'refs/heads/design/vault-editorial-v2'
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          reference="$(find "$RUNNER_TEMP/qa-main-reference" -type f -name '*.apk' -print -quit)"
+          test -n "$reference"
+          fingerprint() { "$BUILD_TOOLS/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p'; }
+          package() { "$BUILD_TOOLS/aapt" dump badging "$1" | sed -n "s/^package: name='\([^']*\)'.*/\1/p"; }
+          reference_cert="$(fingerprint "$reference")"
+          reference_package="$(package "$reference")"
+          test -n "$reference_cert"
+          test -n "$reference_package"
+          shopt -s nullglob
+          for apk in app/build/outputs/apk/debug/*.apk; do
+            test "$(fingerprint "$apk")" = "$reference_cert"
+            test "$(package "$apk")" = "$reference_package"
+          done
+          echo "Editorial matches main's signing certificate and package ID."
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AnimeVault-debug-${{ github.sha }}
+          name: AnimeVault-signed-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
