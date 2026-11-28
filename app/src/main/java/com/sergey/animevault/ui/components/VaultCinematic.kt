@@ -74,11 +74,14 @@ fun VaultAdaptiveHero(
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         val expanded = maxWidth >= 600.dp
-        val stacked = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.3f
+        val largeText = LocalDensity.current.fontScale > 1.3f
+        val stacked = maxWidth < 360.dp || largeText
+        val readingFirst = cinematic && stacked
+        val hasPoster = posterSources.isNotEmpty()
         val backdropHeight = if (compact) { if (expanded) 260.dp else 220.dp } else if (cinematic) { if (expanded) 250.dp else 160.dp } else if (expanded) 360.dp else 290.dp
         val artworkModifier = Modifier.fillMaxWidth().height(backdropHeight)
             .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
-        if (!cinematic || backdropSources.isNotEmpty()) {
+        if (!readingFirst && (!cinematic || backdropSources.isNotEmpty())) {
             VaultArtwork(
                 backdropSources,
                 if (parallax && scrollState != null) artworkModifier.graphicsLayer {
@@ -96,6 +99,7 @@ fun VaultAdaptiveHero(
                 Brush.verticalGradient(listOf(plane.copy(alpha = .10f), plane.copy(alpha = .45f), plane))))
         }
         val topSpace = when {
+            readingFirst -> VaultSpacing.sm
             compact || (stacked && backdropSources.isEmpty()) -> 24.dp
             cinematic -> if (backdropSources.isEmpty()) VaultSpacing.lg else if (stacked) backdropHeight - 32.dp else backdropHeight - 80.dp
             expanded -> 144.dp
@@ -133,6 +137,7 @@ fun VaultAdaptiveHero(
                 ) {
                     Text(title, modifier = Modifier.semantics { heading() },
                         style = (when {
+                            largeText -> MaterialTheme.typography.headlineSmall
                             expanded -> MaterialTheme.typography.headlineLarge
                             cinematic -> MaterialTheme.typography.headlineMedium
                             else -> MaterialTheme.typography.headlineSmall
@@ -143,7 +148,9 @@ fun VaultAdaptiveHero(
                 }
             }
             // Content determines height: long titles and large fonts never overlap actions.
-            if (stacked) {
+            if (readingFirst || (cinematic && !hasPoster)) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg)) { titleContent() }
+            } else if (stacked) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.xl),
                     verticalArrangement = Arrangement.spacedBy(VaultSpacing.lg)) {
                     posterContent()
@@ -158,6 +165,11 @@ fun VaultAdaptiveHero(
             }
             Spacer(Modifier.height(if (cinematic) VaultSpacing.md else 18.dp))
             Column(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg)) { actions() }
+            if (readingFirst && hasPoster) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg, vertical = VaultSpacing.sm)) {
+                    posterContent()
+                }
+            }
             Spacer(Modifier.height(8.dp))
         }
     }

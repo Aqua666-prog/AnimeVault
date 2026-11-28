@@ -420,12 +420,12 @@ fun VaultEmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     VaultPanel(
-        modifier = modifier.padding(VaultSpacing.xxl),
-        role = VaultSurfaceRole.Glass,
-        shape = MaterialTheme.shapes.extraLarge,
+        modifier = modifier.padding(VaultSpacing.md),
+        role = VaultSurfaceRole.Quiet,
+        shape = MaterialTheme.shapes.large,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = VaultSpacing.xxl, vertical = 30.dp),
+            modifier = Modifier.padding(horizontal = VaultSpacing.md, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Surface(
@@ -439,7 +439,7 @@ fun VaultEmptyState(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.padding(VaultSpacing.lg).size(VaultSize.largeIcon),
+                    modifier = Modifier.padding(VaultSpacing.md).size(VaultSize.largeIcon),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

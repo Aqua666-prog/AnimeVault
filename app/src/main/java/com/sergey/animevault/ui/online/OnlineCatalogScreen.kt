@@ -928,8 +928,16 @@ private fun SourcePickerButton(
                 Text(provider?.name ?: "Все источники", style = MaterialTheme.typography.titleSmall,
                     maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 2, overflow = TextOverflow.Ellipsis)
                 if (LocalDensity.current.fontScale > 1.3f) {
-                    Text(providerHealthLabel(health), style = MaterialTheme.typography.labelSmall,
-                        color = accent, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    // Full diagnostic remains in stateDescription and the source sheet.
+                    val shortStatus = when (health?.status) {
+                        ProviderHealthStatus.AVAILABLE -> "Работает"
+                        ProviderHealthStatus.DEGRADED -> "Нестабильно"
+                        ProviderHealthStatus.NEEDS_CONFIGURATION -> "Нужна настройка"
+                        ProviderHealthStatus.UNAVAILABLE -> "Недоступен"
+                        ProviderHealthStatus.CHECKING -> "Проверяется"
+                        else -> "Не проверен"
+                    }
+                    Text(shortStatus, style = MaterialTheme.typography.labelSmall, color = accent)
                 }
             }
             if (LocalDensity.current.fontScale <= 1.3f) {
@@ -1641,7 +1649,7 @@ private fun OnlineCatalogLoading(
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 150.dp),
+        columns = GridCells.Adaptive(minSize = 144.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
         modifier = modifier,
         contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 28.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
