@@ -44,3 +44,20 @@ val AnimeVaultTypography = Typography(
     labelMedium = vaultText(12, 16, FontWeight.Medium, 0.08f),
     labelSmall = vaultText(11, 15, FontWeight.Medium, 0.12f),
 )
+
+// Editorial hierarchy with Android's scalable, Cyrillic-capable font.
+val EditorialTypography = AnimeVaultTypography.copy(
+    displayLarge = vaultText(44, 49, FontWeight.Bold, -1.1f),
+    displayMedium = vaultText(36, 40, FontWeight.Bold, -.8f),
+    displaySmall = vaultText(30, 34, FontWeight.Bold, -.6f),
+    headlineLarge = vaultText(28, 32, FontWeight.Bold, -.5f),
+    headlineMedium = vaultText(24, 28, FontWeight.Bold, -.4f),
+    headlineSmall = vaultText(21, 25, FontWeight.Bold, -.25f),
+    titleLarge = vaultText(18, 23, FontWeight.SemiBold, -.2f),
+    titleMedium = vaultText(16, 21, FontWeight.SemiBold, -.1f),
+    bodyLarge = vaultText(16, 23),
+    bodyMedium = vaultText(14, 20),
+    bodySmall = vaultText(12, 17),
+    labelMedium = vaultText(12, 16, FontWeight.Medium),
+    labelSmall = vaultText(11, 14, FontWeight.Medium),
+)

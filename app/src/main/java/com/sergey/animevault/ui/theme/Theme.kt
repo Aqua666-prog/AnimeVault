@@ -125,20 +125,25 @@ fun AnimeVaultTheme(
     val colors = if (settings.theme == VaultThemeMode.DYNAMIC && Build.VERSION.SDK_INT >= 31) {
         // Dynamic surfaces/navigation retain Vault's semantic action colour and contrasting ink.
         androidx.compose.material3.dynamicDarkColorScheme(context).copy(
-            secondary = VaultLemon, onSecondary = VaultInk,
-            secondaryContainer = VaultAquaContainer, onSecondaryContainer = VaultLemonHighlight,
+            secondary = EditorialGold, onSecondary = EditorialInk,
+            secondaryContainer = Color(0xFF49351F), onSecondaryContainer = EditorialText,
             surfaceTint = Color.Transparent,
         )
     } else remember(settings.theme) { vaultStaticColorScheme(settings.theme) }
     val raiden = settings.theme.isRaiden
+    val editorial = settings.theme == VaultThemeMode.VAULT || settings.theme == VaultThemeMode.DYNAMIC
     CompositionLocalProvider(
         LocalVaultDeviceState provides device,
         LocalRaiden provides raidenTokens(settings.theme),
         LocalVaultColors provides VaultColors(
-            action = if (raiden) colors.secondary else VaultLemon,
-            actionPressed = if (raiden) colors.secondary.copy(alpha = .85f) else VaultLemonPressed,
-            onAction = if (raiden) colors.onSecondary else VaultInk,
-            highlight = if (raiden) colors.onSecondaryContainer else VaultLemonHighlight,
+            action = colors.secondary,
+            actionPressed = when {
+                raiden -> colors.secondary.copy(alpha = .85f)
+                editorial -> EditorialGoldPressed
+                else -> VaultLemonPressed
+            },
+            onAction = colors.onSecondary,
+            highlight = colors.onSecondaryContainer,
             card = colors.surfaceContainer,
             elevated = colors.surfaceContainerHigh, inactive = colors.onSurfaceVariant,
             navigation = colors.primary),
@@ -153,6 +158,11 @@ fun AnimeVaultTheme(
             decorativeAnimations = preset != GraphicsPreset.PERFORMANCE && settings.allowDecorativeMotion(device.animationsEnabled),
         ),
     ) {
-        MaterialTheme(colorScheme = colors, typography = if (raiden) RaidenTypography else AnimeVaultTypography, shapes = if (raiden) RaidenShapes else AnimeVaultShapes, content = content)
+        MaterialTheme(
+            colorScheme = colors,
+            typography = when { raiden -> RaidenTypography; editorial -> EditorialTypography; else -> AnimeVaultTypography },
+            shapes = when { raiden -> RaidenShapes; editorial -> EditorialShapes; else -> AnimeVaultShapes },
+            content = content,
+        )
     }
 }

@@ -1,7 +1,7 @@
 package com.sergey.animevault.ui.preferences
 
 enum class VaultThemeMode(val title: String, val description: String) {
-    VAULT("Стандартная AnimeVault", "Тёмный фон, фиолетовая навигация и лимонные действия"),
+    VAULT("AnimeVault · Editorial", "Графит, тёплый янтарь и лаконичная типографика"),
     EUTHYMIA("Обитель Эвтюмии", "Аметистовое стекло, золотые детали и спокойное движение"),
     MUSOU("Мусо но Хитотати", "Электрический фиолетовый, мягкие импульсы и сакура"),
     MIDNIGHT("Midnight", "Более холодная синяя палитра и глубокие поверхности"),

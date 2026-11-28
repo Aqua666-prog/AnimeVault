@@ -41,6 +41,19 @@ val VaultGold = VaultWarning
 val VaultLavender = VaultViolet
 val VaultLavenderContainer = VaultVioletContainer
 
+// Editorial standard: neutral graphite and one warm action accent.
+val EditorialBackground = Color(0xFF101216)
+val EditorialSurface = Color(0xFF181B21)
+val EditorialCard = Color(0xFF20242B)
+val EditorialElevated = Color(0xFF2B3039)
+val EditorialInk = Color(0xFF241A0D)
+val EditorialGold = Color(0xFFF3CB91)
+val EditorialGoldPressed = Color(0xFFE2B67B)
+val EditorialText = Color(0xFFF7F4EE)
+val EditorialMuted = Color(0xFFB9BEC8)
+val EditorialOutline = Color(0xFF737A86)
+val EditorialEdge = Color(0xFF353B45)
+
 @Immutable
 data class VaultColors(
     val action: Color = VaultLemon,

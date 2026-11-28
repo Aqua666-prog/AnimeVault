@@ -8,6 +8,7 @@ import com.sergey.animevault.ui.preferences.VaultThemeMode
 /** Static palettes also provide the Android 7–11 Dynamic fallback. No preference keys change. */
 internal fun vaultStaticColorScheme(mode: VaultThemeMode): ColorScheme {
     if (mode == VaultThemeMode.EUTHYMIA || mode == VaultThemeMode.MUSOU) return raidenColorScheme(mode)
+    if (mode == VaultThemeMode.VAULT || mode == VaultThemeMode.DYNAMIC) return editorialColorScheme()
     val amoled = mode == VaultThemeMode.OLED
     val background = if (amoled) Color.Black else VaultNight
     val card = if (amoled) VaultNightMiddle else VaultSurfaceHigh
@@ -61,3 +62,25 @@ internal fun vaultStaticColorScheme(mode: VaultThemeMode): ColorScheme {
         outline = Color(0xFF63758E), outlineVariant = Color(0xFF35475F),
     ) else base
 }
+
+// Keep the persisted VAULT key so existing standard-theme users receive the new design.
+private fun editorialColorScheme() = darkColorScheme(
+    primary = EditorialGold, onPrimary = EditorialInk,
+    primaryContainer = Color(0xFF49351F), onPrimaryContainer = EditorialText,
+    secondary = EditorialGold, onSecondary = EditorialInk,
+    secondaryContainer = Color(0xFF49351F), onSecondaryContainer = EditorialText,
+    tertiary = Color(0xFF9CC7DE), onTertiary = Color(0xFF10232D),
+    tertiaryContainer = Color(0xFF284453), onTertiaryContainer = EditorialText,
+    background = EditorialBackground, onBackground = EditorialText,
+    surface = EditorialSurface, onSurface = EditorialText,
+    surfaceVariant = EditorialCard, onSurfaceVariant = EditorialMuted,
+    surfaceContainerLowest = EditorialBackground,
+    surfaceContainerLow = EditorialSurface, surfaceContainer = EditorialCard,
+    surfaceContainerHigh = EditorialElevated, surfaceContainerHighest = Color(0xFF353B45),
+    surfaceBright = EditorialElevated, surfaceDim = EditorialBackground,
+    outline = EditorialOutline, outlineVariant = EditorialEdge, surfaceTint = Color.Transparent,
+    scrim = Color.Black, error = VaultError, onError = EditorialInk,
+    errorContainer = Color(0xFF48232B), onErrorContainer = EditorialText,
+    inverseSurface = EditorialText, inverseOnSurface = EditorialBackground,
+    inversePrimary = Color(0xFF785324),
+)
