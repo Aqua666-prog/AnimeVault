@@ -17,6 +17,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://kgvkxocbkklisqrqmcjx.supabase.co' }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_OoBjNzcTQnCtzKjUz_cxpA_g39Or3Zl' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
