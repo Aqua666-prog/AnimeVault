@@ -11,8 +11,9 @@ enum class VaultThemeMode(val title: String, val description: String) {
 
 val VaultThemeMode.isRaiden: Boolean get() = this == VaultThemeMode.EUTHYMIA || this == VaultThemeMode.MUSOU
 
-fun storedVaultTheme(raw: String?): VaultThemeMode =
-    VaultThemeMode.entries.firstOrNull { it.name == raw } ?: VaultThemeMode.VAULT
+/** All historical theme identifiers now resolve to the original Vault edition. */
+@Suppress("UNUSED_PARAMETER")
+fun storedVaultTheme(raw: String?): VaultThemeMode = VaultThemeMode.VAULT
 
 fun AppearanceSettings.allowDecorativeMotion(systemEnabled: Boolean): Boolean =
     systemEnabled && decorativeAnimations && effectiveMotion == VaultMotionMode.FULL
