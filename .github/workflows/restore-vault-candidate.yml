@@ -1,16 +1,16 @@
 name: Vault restoration candidate
 on:
-  push:
-    branches: [feature/restore-original-design]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: vault-restoration-candidate-${{ github.ref }}
+  group: vault-restoration-candidate-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 jobs:
   candidate:
-    if: github.ref == 'refs/heads/feature/restore-original-design'
+    if: (github.event_name == 'pull_request' && github.head_ref == 'feature/restore-original-design' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/restore-original-design')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -19,6 +19,8 @@ jobs:
       COMMUNITY_ENABLED: ${{ vars.COMMUNITY_ENABLED || 'true' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -56,7 +58,7 @@ jobs:
       - name: Upload signed candidate APK
         uses: actions/upload-artifact@v4
         with:
-          name: AnimeVault-restored-${{ github.sha }}
+          name: AnimeVault-restored-${{ github.event.pull_request.head.sha || github.sha }}
           path: dist/
           if-no-files-found: error
       - name: Record proposed visual baselines for review
@@ -67,7 +69,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Vault-visual-review-${{ github.sha }}
+          name: Vault-visual-review-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             app/src/visualTest/snapshots/
             app/build/reports/tests/
