@@ -38,6 +38,8 @@ import com.sergey.animevault.ui.navigation.AnimeVaultApp
 import com.sergey.animevault.ui.player.enterPlayerPictureInPicture
 import com.sergey.animevault.ui.startup.AnimeVaultLaunchIntro
 import com.sergey.animevault.ui.startup.claimVaultReveal
+import com.sergey.animevault.ui.startup.shouldShowVaultIntro
+import com.sergey.animevault.ui.preferences.VaultMotionMode
 import com.sergey.animevault.ui.theme.LocalVaultVisualSettings
 import com.sergey.animevault.ui.theme.AnimeVaultTheme
 import kotlinx.coroutines.launch
@@ -85,8 +87,14 @@ class MainActivity : ComponentActivity() {
                 }
                 val ready = firstLaunch.gate == LaunchGate.READY
                 val visualSettings = LocalVaultVisualSettings.current
-                val introVisible = ready && showLaunchIntro && graphicsPreset != null &&
-                    visualSettings.decorativeAnimations
+                // A user-disabled animation is respected; battery saver/Performance only shorten it.
+                val introVisible = shouldShowVaultIntro(
+                    launcherReveal = showLaunchIntro,
+                    ready = ready,
+                    graphicsLoaded = graphicsPreset != null,
+                    decorativeAnimationsEnabled = appearance.decorativeAnimations,
+                    systemMotionEnabled = visualSettings.motion != VaultMotionMode.OFF,
+                )
                 ReportDrawnWhen { graphicsPreset != null && firstLaunch.gate != LaunchGate.LOADING && !introVisible }
                 val notificationAccess = rememberNotificationAccess(
                     autoRequest = ready && graphicsPreset != null && !introVisible,
@@ -116,7 +124,14 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         if (introVisible) {
-                            AnimeVaultLaunchIntro(motionScale = 1f, onFinished = { showLaunchIntro = false })
+                            AnimeVaultLaunchIntro(
+                                motionScale = when (visualSettings.motion) {
+                                    VaultMotionMode.MINIMAL -> .5f
+                                    VaultMotionMode.REDUCED -> .65f
+                                    else -> 1f
+                                },
+                                onFinished = { showLaunchIntro = false },
+                            )
                         } else if (graphicsPreset != null && firstLaunch.gate != LaunchGate.LOADING && showLaunchIntro) {
                             LaunchedEffect(Unit) { showLaunchIntro = false }
                         }
@@ -129,7 +144,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        showLaunchIntro = false
+        // The launcher may reuse MainActivity without recreating it.
+        // OAuth/deep-link intents still bypass the branding sequence.
+        showLaunchIntro = claimVaultReveal(
+            launcherLaunch = intent.action == Intent.ACTION_MAIN,
+            restoredState = false,
+        )
         handleAniListIntent(intent)
         handleCommunityIntent(intent)
     }

@@ -61,7 +61,7 @@ fun AnimeVaultLaunchIntro(motionScale: Float, onFinished: () -> Unit) {
             latestFinish()
         }
     }
-    if (motionScale < 1f) {
+    if (motionScale <= 0f) {
         LaunchedEffect(Unit) { finishOnce() }
         return
     }
@@ -76,7 +76,10 @@ fun AnimeVaultLaunchIntro(motionScale: Float, onFinished: () -> Unit) {
         onDispose { lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(Unit) {
-        progress.animateTo(1f, tween(IntroDurationMillis, easing = LinearEasing))
+        progress.animateTo(
+            1f,
+            tween((IntroDurationMillis * motionScale.coerceIn(.35f, 1f)).toInt(), easing = LinearEasing),
+        )
         finishOnce()
     }
     BackHandler { finishOnce() }
