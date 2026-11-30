@@ -710,7 +710,7 @@ fun SettingsScreen(
                         VaultThemePicker(appearance.theme, onThemeModeChange)
                     }
                     item {
-                        SettingsToggleCard("Декоративные анимации", "Заставка, электрический импульс и лепестки. Учитывается системное отключение движения.",
+                        SettingsToggleCard("Декоративные анимации", "Заставка приложения. Учитывается системное отключение движения.",
                             appearance.decorativeAnimations, onDecorativeAnimationsChange, Icons.Outlined.Palette)
                     }
                     item {
@@ -966,7 +966,7 @@ private enum class SettingsCategory(
     LIBRARY("Библиотека", "Папки, сканирование и локальное хранилище"),
     ONLINE("Онлайн", "Коллекции Shikimori, AniList и календарь"),
     SOURCES("Источники", "Диагностика, токены и состояние адаптеров"),
-    APPEARANCE("Интерфейс", "Lemon Purple, AMOLED и анимации"),
+    APPEARANCE("Интерфейс", "Lemon Purple и анимации"),
     DATA("Данные", "Резервные копии и сброс прогресса"),
     EXPERIMENTAL("Экспериментальные", "Безопасные тестовые возможности"),
     ABOUT("О приложении", "Версия и сведения об AnimeVault"),
@@ -1065,8 +1065,8 @@ internal fun GraphicsPresetSettingsCard(preset: GraphicsPreset, saveError: Boole
             powerSaveMode -> stringResource(R.string.graphics_preset_power_save)
             else -> stringResource(R.string.graphics_preset_subtitle)
         },
-        options = GraphicsPreset.entries,
-        selected = preset,
+        options = listOf(GraphicsPreset.PERFORMANCE, GraphicsPreset.BALANCED),
+        selected = GraphicsPreset.fromStorage(preset.storageId),
         label = { preset ->
             stringResource(when (preset) {
                 GraphicsPreset.PERFORMANCE -> R.string.graphics_performance

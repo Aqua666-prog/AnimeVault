@@ -4,8 +4,6 @@ import com.sergey.animevault.ui.title.animeTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,15 +37,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalInspectionMode
-import com.sergey.animevault.ui.theme.LocalVaultVisualSettings
-import com.sergey.animevault.ui.theme.vaultMotionDuration
-import com.sergey.animevault.ui.design.VaultMotion
-import com.sergey.animevault.ui.preferences.VaultMotionMode
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -126,19 +115,9 @@ fun HomeScreen(
             is HomeContinueItem.Online -> onPlayOnlineEpisode(item.providerId, item.releaseId, item.episodeId)
         }
     }
-    val motion = LocalVaultVisualSettings.current.motion
-    val preview = LocalInspectionMode.current
-    val entrance = remember { Animatable(if (motion == VaultMotionMode.OFF || preview) 1f else 0f) }
-    val duration = vaultMotionDuration(VaultMotion.standard)
-    LaunchedEffect(motion) {
-        if (motion == VaultMotionMode.OFF || preview) entrance.snapTo(1f)
-        else {
-            entrance.animateTo(1f, tween(duration))
-        }
-    }
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     LazyColumn(
-        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = entrance.value }, contentPadding = PaddingValues(bottom = VaultSpacing.xxl),
+        modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = VaultSpacing.xxl),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item(key = "hero") {
             HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured,
@@ -334,8 +313,7 @@ private fun HomeHero(
 }
 
 /**
- * Image-first home spotlight. Artwork is decorative and cannot impose a fixed height
- * on title, metadata or actions. VaultArtwork supplies the theme-aware fade and fallback.
+ * Restored Vault backdrop with current content-driven layout and playback callbacks.
  */
 @Composable
 private fun HomeSpotlight(
@@ -344,30 +322,30 @@ private fun HomeSpotlight(
     details: @Composable () -> Unit,
     actions: @Composable () -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-        val wide = maxWidth >= 600.dp
-        val artworkHeight = if (wide) 300.dp else 224.dp
-        val hasArtwork = artwork.isNotEmpty()
-        if (hasArtwork) {
-            VaultArtwork(
-                artwork, Modifier.fillMaxWidth().height(artworkHeight),
-                backdrop = true,
-            )
+    // Original Vault backdrop composition; height remains content-driven for large fonts.
+    val backdropHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.44f)
+        .coerceIn(240f, 430f).dp
+    Box(Modifier.fillMaxWidth()) {
+        if (artwork.isNotEmpty()) {
+            VaultArtwork(artwork, Modifier.fillMaxWidth().height(backdropHeight + 60.dp), backdrop = true)
+            Box(Modifier.fillMaxWidth().height(backdropHeight + 60.dp).background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.45f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
+                    0.52f to MaterialTheme.colorScheme.background,
+                    1f to MaterialTheme.colorScheme.background
+                )
+            ))
         }
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
+            Modifier.fillMaxWidth().padding(top = if (artwork.isEmpty()) 0.dp else backdropHeight - 80.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Start text at the opaque end of the artwork fade to guarantee legibility.
-            if (hasArtwork) Spacer(Modifier.height(artworkHeight))
-            Text(
-                title, modifier = Modifier.semantics { heading() },
-                style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            Text(title, modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground)
             details()
-            Spacer(Modifier.height(VaultSpacing.sm))
             actions()
         }
     }
@@ -389,7 +367,7 @@ private fun HomeDiscoveryShelf(title: String, items: List<TenraiCatalogItem>, su
 @Composable
 fun ContinueWatchingCard(item: HomeContinueItem, onClick: () -> Unit, modifier: Modifier = Modifier, fillAvailableWidth: Boolean = false) {
     val displayTitle = animeTitle(item)
-    val cardWidth = 264.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+    val cardWidth = 248.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     Column((if (fillAvailableWidth) modifier.fillMaxWidth() else modifier.width(cardWidth)).clip(RoundedCornerShape(VaultRadius.small))
         .semantics(mergeDescendants = true) { contentDescription = "Продолжить $displayTitle, ${continueSubtitle(item)}" }
         .vaultClickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm)) {
@@ -401,7 +379,7 @@ fun ContinueWatchingCard(item: HomeContinueItem, onClick: () -> Unit, modifier: 
             }
             WatchProgressBar(item.progressFraction, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(VaultSize.progress))
         }
-        Text(displayTitle, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(displayTitle, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(continueSubtitle(item), modifier = Modifier.padding(bottom = VaultSpacing.sm),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2, overflow = TextOverflow.Ellipsis)

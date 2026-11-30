@@ -7,16 +7,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VaultPalettesTest {
-    @Test fun midnightIsDistinctAndOledRemainsBlack() {
+    @Test fun allLegacyIdentifiersUseOriginalVault() {
         val vault = vaultStaticColorScheme(VaultThemeMode.VAULT)
-        val midnight = vaultStaticColorScheme(VaultThemeMode.MIDNIGHT)
-        val oled = vaultStaticColorScheme(VaultThemeMode.OLED)
-        assertNotEquals(vault.background, midnight.background)
-        assertNotEquals(vault.primary, midnight.primary)
-        assertEquals(Color.Black, oled.background)
-        assertNotEquals(oled.background, oled.surfaceContainer)
-        assertEquals(vault.background, vaultStaticColorScheme(VaultThemeMode.DYNAMIC).background)
-        assertEquals(vault.primary, vaultStaticColorScheme(VaultThemeMode.DYNAMIC).primary)
+        VaultThemeMode.entries.forEach { mode ->
+            val colors = vaultStaticColorScheme(mode)
+            assertEquals(VaultNight, colors.background)
+            assertEquals(VaultVioletBright, colors.primary)
+            assertEquals(VaultLemon, colors.secondary)
+            assertEquals(vault.surfaceContainer, colors.surfaceContainer)
+        }
     }
 
     @Test fun staticPaletteTextPairsMeetNormalTextContrast() {

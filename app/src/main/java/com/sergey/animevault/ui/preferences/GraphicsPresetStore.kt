@@ -38,7 +38,7 @@ internal class GraphicsPresetStore(
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     suspend fun setPreset(preset: GraphicsPreset) {
-        dataStore.edit { it[graphicsPresetKey] = preset.storageId }
+        dataStore.edit { it[graphicsPresetKey] = GraphicsPreset.fromStorage(preset.storageId).storageId }
     }
 }
 

@@ -76,13 +76,13 @@ internal fun PlayerChromeButton(
         modifier = modifier,
         color = Color.Black.copy(alpha = .84f),
         contentColor = tint,
-        shape = CircleShape,
+        shape = RoundedCornerShape(12.dp),
         border = BorderStroke(
             1.dp,
             if (active) LocalVaultColors.current.action.copy(alpha = 0.70f)
             else Color.White.copy(alpha = 0.16f),
         ),
-        shadowElevation = 0.dp,
+        shadowElevation = 2.dp,
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(VaultSize.touchTarget)) {
             Icon(icon, contentDescription = contentDescription, tint = tint)

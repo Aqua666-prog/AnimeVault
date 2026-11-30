@@ -38,8 +38,6 @@ import com.sergey.animevault.ui.navigation.AnimeVaultApp
 import com.sergey.animevault.ui.player.enterPlayerPictureInPicture
 import com.sergey.animevault.ui.startup.AnimeVaultLaunchIntro
 import com.sergey.animevault.ui.startup.claimVaultReveal
-import com.sergey.animevault.ui.preferences.isRaiden
-import com.sergey.animevault.ui.startup.RaidenSplashScreen
 import com.sergey.animevault.ui.theme.LocalVaultVisualSettings
 import com.sergey.animevault.ui.theme.AnimeVaultTheme
 import kotlinx.coroutines.launch
@@ -118,8 +116,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         if (introVisible) {
-                            if (appearance.theme.isRaiden) RaidenSplashScreen { showLaunchIntro = false }
-                            else AnimeVaultLaunchIntro(motionScale = 1f, onFinished = { showLaunchIntro = false })
+                            AnimeVaultLaunchIntro(motionScale = 1f, onFinished = { showLaunchIntro = false })
                         } else if (graphicsPreset != null && showLaunchIntro) {
                             LaunchedEffect(Unit) { showLaunchIntro = false }
                         }

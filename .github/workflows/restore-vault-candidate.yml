@@ -1,0 +1,77 @@
+name: Vault restoration candidate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vault-restoration-candidate-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    if: (github.event_name == 'pull_request' && github.head_ref == 'feature/restore-original-design' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/restore-original-design')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://kgvkxocbkklisqrqmcjx.supabase.co' }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_OoBjNzcTQnCtzKjUz_cxpA_g39Or3Zl' }}
+      COMMUNITY_ENABLED: ${{ vars.COMMUNITY_ENABLED || 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Restore Firebase configuration
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: python3 tools/restore-google-services.py
+      - name: Restore existing debug signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANIMEVAULT_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/animevault-debug.jks"
+          test -s "$RUNNER_TEMP/animevault-debug.jks"
+          echo "ANIMEVAULT_DEBUG_KEYSTORE=$RUNNER_TEMP/animevault-debug.jks" >> "$GITHUB_ENV"
+      - name: Compile, test, lint, and build signed candidate
+        env:
+          KODIK_API_TOKEN: ${{ secrets.KODIK_API_TOKEN }}
+          ANIMEVAULT_DEBUG_STORE_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_STORE_PASSWORD }}
+          ANIMEVAULT_DEBUG_KEY_ALIAS: ${{ secrets.ANIMEVAULT_DEBUG_KEY_ALIAS }}
+          ANIMEVAULT_DEBUG_KEY_PASSWORD: ${{ secrets.ANIMEVAULT_DEBUG_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Verify signed APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/AnimeVault-restored.apk
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose dist/AnimeVault-restored.apk
+          "$BUILD_TOOLS/aapt" dump badging dist/AnimeVault-restored.apk > dist/apk-badging.txt
+      - name: Upload signed candidate APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimeVault-restored-${{ github.event.pull_request.head.sha || github.sha }}
+          path: dist/
+          if-no-files-found: error
+      - name: Record proposed visual baselines for review
+        run: ./gradlew --no-daemon -PanimeVaultVisualTests=record :app:testDebugUnitTest --tests '*AscensionVisualTest'
+      - name: Verify proposed visual baselines in runner
+        run: ./gradlew --no-daemon -PanimeVaultVisualTests=verify :app:testDebugUnitTest --tests '*AscensionVisualTest'
+      - name: Upload proposed screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vault-visual-review-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            app/src/visualTest/snapshots/
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: warn

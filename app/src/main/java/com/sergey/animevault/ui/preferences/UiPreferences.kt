@@ -283,7 +283,7 @@ class UiPreferences(context: Context) {
     }
 
     private fun updateAppearance(transform: AppearanceSettings.() -> AppearanceSettings) {
-        val updated = _appearance.value.transform()
+        val updated = _appearance.value.transform().copy(theme = VaultThemeMode.VAULT, accent = VaultAccentMode.VIOLET)
         preferences.edit {
             putString(KEY_THEME_MODE, updated.theme.name)
             putString(KEY_ACCENT_MODE, updated.accent.name)
@@ -298,7 +298,7 @@ class UiPreferences(context: Context) {
 
     private fun readAppearance(): AppearanceSettings = AppearanceSettings(
         theme = storedVaultTheme(preferences.getString(KEY_THEME_MODE, null)),
-        accent = enumValue(KEY_ACCENT_MODE, VaultAccentMode.VIOLET),
+        accent = VaultAccentMode.VIOLET,
         blurEnabled = preferences.getBoolean(KEY_BLUR_ENABLED, false),
         motion = enumValue(KEY_MOTION_MODE, VaultMotionMode.FULL),
         dynamicArtwork = preferences.getBoolean(KEY_DYNAMIC_ARTWORK, false),
