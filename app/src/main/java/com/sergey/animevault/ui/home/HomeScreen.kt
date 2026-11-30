@@ -120,6 +120,7 @@ fun HomeScreen(
     val featured = feed.featured
     val featuredIsCurrent = current is HomeContinueItem.Online && featured != null &&
         current.providerId == featured.providerId && current.releaseId == featured.id
+    val showFeature = featured != null || (current == null && !feed.loading && feed.message == null)
     val ongoing = feed.releases.filter { it.isOngoing }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -140,7 +141,7 @@ fun HomeScreen(
                     }
                 }
             }
-            if (!featuredIsCurrent && (featured != null || current == null)) {
+            if (!featuredIsCurrent && showFeature) {
                 item(key = "feature") {
                     HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured, onToggleFavorite)
                 }
@@ -216,13 +217,8 @@ private fun HomeHero(
     val resume = uiState.continueWatching.filterIsInstance<HomeContinueItem.Online>()
         .firstOrNull { it.providerId == featured?.providerId && it.releaseId == featured?.id }
     if (featured == null) {
-        if (feed.loading) {
-            VaultSectionHeader("Загружаем подборку")
-            VaultSkeletonBlock(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(96.dp))
-        } else {
-            VaultEmptyState(Icons.Outlined.Search, "Найдите аниме",
-                "Выберите тайтл в каталоге.", actionLabel = "Открыть каталог", onAction = onOpenCatalog)
-        }
+        VaultEmptyState(Icons.Outlined.Search, "Найдите аниме",
+            "Выберите тайтл в каталоге.", actionLabel = "Открыть каталог", onAction = onOpenCatalog)
         return
     }
     Column(Modifier.fillMaxWidth()) {
