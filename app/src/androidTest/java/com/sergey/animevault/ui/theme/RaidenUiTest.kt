@@ -32,6 +32,31 @@ class RaidenUiTest {
         compose.runOnIdle { assertEquals(VaultThemeMode.VAULT, selected) }
         screenshot("vault")
     }
+    @Test fun legacyThemeArgumentsRenderOriginalPalette() {
+        var mode by mutableStateOf(VaultThemeMode.VAULT)
+        var actual: VaultThemeMode? = null
+        var primary: androidx.compose.ui.graphics.Color? = null
+        var secondary: androidx.compose.ui.graphics.Color? = null
+        var raiden = true
+        compose.setContent {
+            AnimeVaultTheme(AppearanceSettings(theme = mode, motion = VaultMotionMode.OFF)) {
+                actual = LocalVaultVisualSettings.current.theme
+                primary = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                secondary = androidx.compose.material3.MaterialTheme.colorScheme.secondary
+                raiden = LocalRaiden.current.enabled
+                Text("Vault")
+            }
+        }
+        VaultThemeMode.entries.forEach { legacy ->
+            compose.runOnIdle { mode = legacy }
+            compose.runOnIdle {
+                assertEquals(VaultThemeMode.VAULT, actual)
+                assertEquals(VaultVioletBright, primary)
+                assertEquals(VaultLemon, secondary)
+                assertFalse(raiden)
+            }
+        }
+    }
     @Test fun disabledDecorationSkipsSplashAndKeepsContent() {
         var finished by mutableStateOf(false)
         compose.setContent {
