@@ -132,11 +132,11 @@ fun AnimeVaultLaunchIntro(motionScale: Float, onFinished: () -> Unit) {
                     drawLine(
                         brush = Brush.horizontalGradient(
                             listOf(Color.Transparent, VaultLemon.copy(alpha = .95f), Color.Transparent),
-                            startX = midpoint.x - half,
-                            endX = midpoint.x + half,
+                            startX = center.x - half,
+                            endX = center.x + half,
                         ),
-                        start = Offset(midpoint.x - half, midpoint.y),
-                        end = Offset(midpoint.x + half, midpoint.y),
+                        start = Offset(center.x - half, center.y),
+                        end = Offset(center.x + half, center.y),
                         strokeWidth = size.height,
                         cap = StrokeCap.Round,
                     )
