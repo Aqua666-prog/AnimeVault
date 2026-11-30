@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
                 val ready = firstLaunch.gate == LaunchGate.READY
                 val visualSettings = LocalVaultVisualSettings.current
                 val introVisible = showLaunchIntro && graphicsPreset != null &&
-                    visualSettings.cinematicEffects && visualSettings.decorativeAnimations
+                    visualSettings.decorativeAnimations
                 ReportDrawnWhen { graphicsPreset != null && firstLaunch.gate != LaunchGate.LOADING && !introVisible }
                 val notificationAccess = rememberNotificationAccess(
                     autoRequest = ready && graphicsPreset != null && !introVisible,
