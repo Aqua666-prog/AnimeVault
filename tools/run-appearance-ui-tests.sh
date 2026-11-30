@@ -16,5 +16,4 @@ assert not re.search(r'FAILURES|INSTRUMENTATION_FAILED|Process crashed', log), l
 PY
 
 "${appearance_adb[@]}" pull /data/local/tmp/animevault-raiden onboarding-preview/raiden
-test -s onboarding-preview/raiden/euthymia.png
-test -s onboarding-preview/raiden/musou.png
+test -s onboarding-preview/raiden/vault.png
