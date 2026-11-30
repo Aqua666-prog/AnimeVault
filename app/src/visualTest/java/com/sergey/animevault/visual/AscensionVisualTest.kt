@@ -31,6 +31,9 @@ import com.sergey.animevault.ui.downloads.DownloadsScreen
 import com.sergey.animevault.ui.home.HomePreviewCases
 import com.sergey.animevault.ui.home.HomeScreen
 import com.sergey.animevault.ui.library.LibraryHubScreen
+import com.sergey.animevault.ui.onboarding.LaunchGate
+import com.sergey.animevault.ui.onboarding.OnboardingScreen
+import com.sergey.animevault.ui.onboarding.OnboardingUiState
 import com.sergey.animevault.ui.online.OnlineCatalogScreen
 import com.sergey.animevault.ui.online.OnlineCatalogUiState
 import com.sergey.animevault.ui.player.PlayerNowPlayingBar
@@ -45,6 +48,7 @@ import com.sergey.animevault.ui.preferences.VaultThemeMode
 import com.sergey.animevault.ui.preview.CatalogPreviewCases
 import com.sergey.animevault.ui.preview.DownloadPreviewCases
 import com.sergey.animevault.ui.preview.LibraryPreviewCases
+import com.sergey.animevault.ui.settings.AccountUiState
 import com.sergey.animevault.ui.settings.GraphicsPresetSettingsCard
 import com.sergey.animevault.ui.theme.AnimeVaultTheme
 import com.sergey.animevault.ui.title.TitlePreviewModels
@@ -94,6 +98,23 @@ class AscensionVisualTest {
         }
         compose.onNodeWithText("Продолжить просмотр").assertIsDisplayed().performClick()
         org.junit.Assert.assertEquals(Triple("preview", "1", "ep7"), selectedEpisode)
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w320dp-h640dp-mdpi")
+    fun onboardingLargeFont() {
+        var started = false
+        snapshot("onboarding-large-font", fontScale = 2f, preset = GraphicsPreset.PERFORMANCE) {
+            OnboardingScreen(
+                state = OnboardingUiState(gate = LaunchGate.ONBOARDING),
+                account = AccountUiState(),
+                motionScale = 0f,
+                onStart = { started = true },
+                onGoogle = {}, onGuest = {}, onBack = {}, onFinish = {}, onRetry = {},
+            )
+        }
+        compose.onNodeWithText("Начать").performScrollTo().assertIsDisplayed().performClick()
+        org.junit.Assert.assertTrue(started)
     }
 
     @Test
