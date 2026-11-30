@@ -82,7 +82,7 @@ fun UnifiedTitleOverview(
     }
     Column(modifier = modifier) {
         VaultAdaptiveHero(
-            cinematic = true,
+            cinematic = false,
             poster = model.poster,
             seed = model.poster ?: model.title,
             title = model.title,
