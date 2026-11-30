@@ -116,6 +116,10 @@ fun HomeScreen(
         }
     }
     val feed = uiState.discovery
+    val current = uiState.continueWatching.firstOrNull()
+    val featured = feed.featured
+    val featuredIsCurrent = current is HomeContinueItem.Online && featured != null &&
+        current.providerId == featured.providerId && current.releaseId == featured.id
     val ongoing = feed.releases.filter { it.isOngoing }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -125,12 +129,18 @@ fun HomeScreen(
             item(key = "masthead") {
                 HomeMasthead(onOpenOnline, onOpenOffline, onOpenClips, onOpenStatistics, onOpenSettings, onOpenCalendar)
             }
-            uiState.continueWatching.firstOrNull()?.let { current ->
+            if (current != null) {
                 item(key = "current") {
                     HomeCurrentBroadcast(current, onPlay = { playContinue(current) })
+                    if (featuredIsCurrent) {
+                        HomeFeatureActions(
+                            uiState, onOpenOnlineTitle, onNextFeatured, onToggleFavorite,
+                            Modifier.padding(horizontal = 20.dp),
+                        )
+                    }
                 }
             }
-            if (feed.featured != null || uiState.continueWatching.isEmpty()) {
+            if (!featuredIsCurrent && (featured != null || current == null)) {
                 item(key = "feature") {
                     HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured, onToggleFavorite)
                 }
@@ -258,20 +268,42 @@ private fun HomeHero(
                         modifier = Modifier.fillMaxWidth(),
                         icon = Icons.Outlined.PlayArrow,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(
-                            onClick = { onOpenTitle(featured.providerId, featured.id) },
-                            modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
-                        ) { Text("О тайтле") }
-                        if (visibleDetails != null) {
-                            val favorite = "${visibleDetails.providerId}|${visibleDetails.id}" in uiState.onlineFavoriteKeys
-                            VaultTopBarAction(if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
-                                if (favorite) "Убрать из библиотеки" else "Добавить в библиотеку", onFavorite)
-                        }
-                        if (feed.releases.size > 1) VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
-                    }
+                    HomeFeatureActions(uiState, onOpenTitle, onNext, onFavorite)
                 }
             })
+    }
+}
+
+@Composable
+private fun HomeFeatureActions(
+    uiState: HomeUiState,
+    onOpenTitle: (String, String) -> Unit,
+    onNext: () -> Unit,
+    onFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val feed = uiState.discovery
+    val featured = feed.featured ?: return
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(
+            onClick = { onOpenTitle(featured.providerId, featured.id) },
+            modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
+        ) { Text("О тайтле") }
+        if (feed.featuredDetails?.let { it.providerId == featured.providerId && it.id == featured.id } == true) {
+            val favorite = "${featured.providerId}|${featured.id}" in uiState.onlineFavoriteKeys
+            VaultTopBarAction(
+                if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
+                if (favorite) "Убрать из библиотеки" else "Добавить в библиотеку",
+                onFavorite,
+            )
+        }
+        if (feed.releases.size > 1) {
+            VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
+        }
     }
 }
 
@@ -305,7 +337,10 @@ private fun HomeMasthead(
                 }
             }
         }
-        Text("Что посмотрим?", Modifier.semantics { heading() }, style = MaterialTheme.typography.displayLarge)
+        val typography = MaterialTheme.typography
+        val headingStyle = if (LocalDensity.current.fontScale > 1.3f) typography.headlineLarge
+            else typography.displayLarge
+        Text("Что посмотрим?", Modifier.semantics { heading() }, style = headingStyle)
     }
 }
 
