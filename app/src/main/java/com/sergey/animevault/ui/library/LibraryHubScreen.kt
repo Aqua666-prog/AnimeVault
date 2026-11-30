@@ -2,10 +2,8 @@ package com.sergey.animevault.ui.library
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.font.FontWeight
-import com.sergey.animevault.ui.title.TitleSectionTab
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.heightIn
 import com.sergey.animevault.ui.design.VaultSize
 import com.sergey.animevault.ui.design.VaultSpacing
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +29,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.VideoLibrary
@@ -149,6 +148,7 @@ fun LibraryHubScreen(
         mutableStateOf(LibraryHubTab.entries.firstOrNull { it.name == initialTabName } ?: LibraryHubTab.CONTINUE)
     }
     var more by remember { mutableStateOf(false) }
+    var showLists by remember { mutableStateOf(false) }
     val titleGrid = rememberLazyGridState()
     val continueGrid = rememberLazyGridState()
     var firstTab by remember { mutableStateOf(true) }
@@ -200,14 +200,29 @@ fun LibraryHubScreen(
                         }
                     }
                 })
-            LazyRow(modifier = Modifier.selectableGroup(),
-                contentPadding = PaddingValues(horizontal = VaultSpacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(VaultSpacing.xs)) {
-                items(LibraryHubTab.entries, key = { it.name }) { choice ->
-                    val count = counts[choice] ?: 0
-                    TitleSectionTab("${choice.title} · $count", tab == choice) {
-                        tab = choice
-                        onTabSelected(choice.name)
+            Box(Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg)) {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { showLists = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = androidx.compose.ui.graphics.RectangleShape,
+                ) {
+                    Text("${tab.title} · ${counts.getValue(tab)}", Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Выбрать список")
+                }
+                DropdownMenu(expanded = showLists, onDismissRequest = { showLists = false }) {
+                    LibraryHubTab.entries.forEach { choice ->
+                        DropdownMenuItem(
+                            text = { Text("${choice.title} · ${counts.getValue(choice)}") },
+                            leadingIcon = {
+                                if (tab == choice) Icon(Icons.Outlined.Check, contentDescription = "Текущий список")
+                            },
+                            onClick = {
+                                showLists = false
+                                tab = choice
+                                onTabSelected(choice.name)
+                            },
+                        )
                     }
                 }
             }

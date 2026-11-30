@@ -186,8 +186,8 @@ fun DownloadsScreen(
         val entry = entries.firstOrNull { it.id == downloadId }
         AlertDialog(
             onDismissRequest = { pendingRemovalId = null },
-            icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
-            title = { Text("Удалить офлайн-копию?") },
+            shape = MaterialTheme.shapes.small,
+            title = { Text("Удалить офлайн-копию?", style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Text(
                     entry?.let { "«${it.releaseName}» — ${it.episodeLabel}. Скачанный файл будет удалён с устройства." }
@@ -273,7 +273,7 @@ internal fun DownloadCard(
     )
     val posterWidth = if (LocalDensity.current.fontScale > 1.3f) 52.dp else 72.dp
     VaultPanel(
-        role = VaultSurfaceRole.Quiet,
+        role = VaultSurfaceRole.Ruled,
         shape = RoundedCornerShape(VaultRadius.medium),
         accent = accent,
         modifier = Modifier.fillMaxWidth(),

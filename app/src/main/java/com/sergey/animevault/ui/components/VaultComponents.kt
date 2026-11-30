@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -30,11 +29,8 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.sergey.animevault.ui.design.raidenEdge
 import com.sergey.animevault.ui.design.electroGlow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,16 +45,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.sergey.animevault.ui.design.VaultAlpha
 import com.sergey.animevault.ui.design.VaultInteractivePanel
 import com.sergey.animevault.ui.design.VaultMotion
 import com.sergey.animevault.ui.design.VaultPanel
-import com.sergey.animevault.ui.design.VaultRadius
 import com.sergey.animevault.ui.design.VaultSize
 import com.sergey.animevault.ui.design.VaultSpacing
 import com.sergey.animevault.ui.design.VaultSurfaceRole
@@ -95,7 +88,7 @@ fun VaultScreenHeading(
     }
 }
 
-/** Search is treated as a quiet glass command surface, not a stock Material field. */
+/** Underlined search command shared by catalog and local collections. */
 @Composable
 fun VaultSearchField(
     value: String,
@@ -105,7 +98,7 @@ fun VaultSearchField(
     onClear: (() -> Unit)? = null,
     onFocusChanged: (Boolean) -> Unit = {},
 ) {
-    OutlinedTextField(
+    androidx.compose.material3.TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
@@ -138,13 +131,13 @@ fun VaultSearchField(
                 }
             }
         } else null,
-        shape = MaterialTheme.shapes.large,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = VaultAlpha.glass),
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.74f),
+        shape = androidx.compose.ui.graphics.RectangleShape,
+        colors = androidx.compose.material3.TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.background,
             disabledContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.54f),
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.70f),
+            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+            unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
             cursorColor = MaterialTheme.colorScheme.primary,
         ),
     )
@@ -414,48 +407,21 @@ fun VaultEmptyState(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    VaultPanel(
-        modifier = modifier.padding(VaultSpacing.xxl),
-        role = VaultSurfaceRole.Glass,
-        shape = MaterialTheme.shapes.extraLarge,
+    Column(
+        modifier = modifier.padding(horizontal = VaultSpacing.xl, vertical = VaultSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = VaultSpacing.xxl, vertical = 30.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                border = BorderStroke(
-                    VaultSize.hairline,
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-                ),
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.padding(VaultSpacing.lg).size(VaultSize.largeIcon),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Spacer(Modifier.height(VaultSpacing.lg))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(VaultSpacing.sm))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            if (actionLabel != null && onAction != null) {
-                Spacer(Modifier.height(VaultSpacing.xl))
-                VaultPrimaryButton(text = actionLabel, onClick = onAction)
-            }
+        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.padding(top = VaultSpacing.sm).size(VaultSize.largeIcon),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (actionLabel != null && onAction != null) {
+            VaultPrimaryButton(text = actionLabel, onClick = onAction)
         }
     }
 }
@@ -509,12 +475,7 @@ fun VaultSheetHeader(
             modifier = Modifier
                 .padding(top = 5.dp)
                 .size(width = 4.dp, height = 34.dp)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary),
-                    ),
-                    RoundedCornerShape(50),
-                ),
+                .background(MaterialTheme.colorScheme.primary),
         )
         Column(Modifier.weight(1f)) {
             Text(

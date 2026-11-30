@@ -264,7 +264,7 @@ private fun HistoryCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = VaultSpacing.lg),
-        role = VaultSurfaceRole.Card,
+        role = VaultSurfaceRole.Ruled,
         shape = RoundedCornerShape(VaultRadius.large),
     ) {
         Row(

@@ -74,6 +74,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import com.sergey.animevault.ui.design.vaultTopRule
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.MoreVert
@@ -81,7 +83,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.sergey.animevault.AnimeVaultApplication
-import com.sergey.animevault.ui.components.VaultFilterChip
 import com.sergey.animevault.ui.components.VaultStatusPill
 import com.sergey.animevault.ui.library.VaultTitleListPicker
 import com.sergey.animevault.ui.preferences.VaultTitleList
@@ -362,7 +363,6 @@ fun OnlineTitleScreen(
                             },
                             onOpenLocal = onOpenLocalTitle,
                             onOpenOnline = onOpenOnlineTitle,
-                            scrollState = listState,
                             secondaryActions = {
                                 val groupingPreferences = (LocalContext.current.applicationContext as AnimeVaultApplication).container.uiPreferences
                                 var separate by remember(release.providerId, release.id) {
@@ -1143,14 +1143,13 @@ internal fun OnlineEpisodeCard(
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
             .vaultClickable(enabled = episode.hasStream, onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        color = if (progress.isCompleted) MaterialTheme.colorScheme.surface else LocalVaultColors.current.card,
+        shape = RectangleShape,
+        color = if (progress.isCompleted) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background,
 
     ) {
         Row(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.vaultTopRule().padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(

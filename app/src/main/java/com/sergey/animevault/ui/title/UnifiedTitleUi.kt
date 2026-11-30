@@ -25,14 +25,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +65,6 @@ fun UnifiedTitleOverview(
     onOpenLocal: ((Long) -> Unit)? = null,
     onOpenOnline: ((String, String) -> Unit)? = null,
     secondaryActions: @Composable () -> Unit = {},
-    scrollState: LazyListState? = null,
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val currentOnlineSource = model.onlineSources.firstOrNull { it.isCurrent }
@@ -81,15 +78,10 @@ fun UnifiedTitleOverview(
     }
     Column(modifier = modifier) {
         VaultAdaptiveHero(
-            cinematic = true,
-            poster = model.poster,
-            seed = model.poster ?: model.title,
             title = model.title,
-            posterContentDescription = "",
             posterModifier = Modifier.vaultSharedPoster(sharedPosterKey),
-            backdropSources = vaultTitleArtwork(model.banner, model.metadataPoster, model.providerPoster ?: model.poster),
+            bannerSources = vaultTitleArtwork(aniListBanner = model.banner),
             posterSources = vaultTitleArtwork(metadataPoster = model.poster, providerPoster = model.providerPoster),
-            scrollState = scrollState,
             details = {
                 model.secondaryTitle?.takeIf(String::isNotBlank)?.let { secondary ->
                     Text(

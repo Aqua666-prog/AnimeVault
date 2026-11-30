@@ -61,7 +61,7 @@ data class OnlineCatalogUiState(
     val advancedFilter: CatalogAdvancedFilter = CatalogAdvancedFilter(),
     val catalogPresets: List<CatalogPreset> = emptyList(),
     val listedKeys: Set<String> = emptySet(),
-    val layout: CatalogLayout = CatalogLayout.GRID,
+    val layout: CatalogLayout = CatalogLayout.LIST,
     val continueWatching: List<OnlineLibraryEntry> = emptyList(),
     val recentlyOpened: List<OnlineLibraryEntry> = emptyList(),
     val searchHistory: List<String> = emptyList(),

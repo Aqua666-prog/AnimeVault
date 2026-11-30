@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
@@ -62,13 +61,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,8 +99,6 @@ import com.sergey.animevault.data.online.ProviderAccountState
 import com.sergey.animevault.data.repository.StorageCleanupResult
 import com.sergey.animevault.data.repository.StorageSummary
 import com.sergey.animevault.ui.components.AnimeVaultBrandImage
-import com.sergey.animevault.ui.components.AnimeBrandTitle
-import com.sergey.animevault.ui.components.VaultTopBarAction
 import com.sergey.animevault.ui.components.VaultStatusPill
 import com.sergey.animevault.ui.design.VaultPanel
 import com.sergey.animevault.ui.design.VaultSurfaceRole
@@ -1296,7 +1290,7 @@ private fun SettingsCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 3.dp),
-        role = VaultSurfaceRole.Card,
+        role = VaultSurfaceRole.Ruled,
         shape = RoundedCornerShape(22.dp),
     ) {
         content()

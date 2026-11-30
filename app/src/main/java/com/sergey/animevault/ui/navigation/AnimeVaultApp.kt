@@ -8,8 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -18,9 +16,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DownloadForOffline
-import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.GridView
@@ -209,28 +205,10 @@ fun AnimeVaultApp(
                         navController = navController,
                         startDestination = Routes.Home,
                         modifier = Modifier.fillMaxSize(),
-                        enterTransition = {
-                            fadeIn(animationSpec = tween(motionStandard)) +
-                                slideInHorizontally(
-                                    initialOffsetX = { fullWidth -> if (fullNavigationMotion) fullWidth / 14 else 0 },
-                                    animationSpec = tween(motionReveal),
-                                )
-                        },
+                        enterTransition = { fadeIn(animationSpec = tween(motionStandard)) },
                         exitTransition = { fadeOut(animationSpec = tween(motionFast)) },
-                        popEnterTransition = {
-                            fadeIn(animationSpec = tween(motionStandard)) +
-                                slideInHorizontally(
-                                    initialOffsetX = { fullWidth -> if (fullNavigationMotion) -fullWidth / 18 else 0 },
-                                    animationSpec = tween(motionStandard),
-                                )
-                        },
-                        popExitTransition = {
-                            fadeOut(animationSpec = tween(motionFast)) +
-                                slideOutHorizontally(
-                                    targetOffsetX = { fullWidth -> if (fullNavigationMotion) fullWidth / 18 else 0 },
-                                    animationSpec = tween(motionStandard),
-                                )
-                        },
+                        popEnterTransition = { fadeIn(animationSpec = tween(motionFast)) },
+                        popExitTransition = { fadeOut(animationSpec = tween(motionFast)) },
                     ) {
                         composable(Routes.Home) {
                             val factory = remember(repository, onlineRepository) {
@@ -245,6 +223,7 @@ fun AnimeVaultApp(
                                 onOpenClips = { navController.navigate(Routes.Clips) },
                                 onOpenSettings = { navController.navigate(Routes.Settings) },
                                 onOpenStatistics = { navController.navigate(Routes.Statistics) },
+                                onOpenCalendar = { navController.navigate(Routes.Calendar) },
                                 onOpenLocalTitle = { navController.navigate(Routes.title(it)) },
                                 onPlayLocalEpisode = { navController.navigate(Routes.player(it)) },
                                 onOpenOnlineTitle = { providerId, releaseId ->

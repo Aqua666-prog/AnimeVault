@@ -27,6 +27,7 @@ fun WatchProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
     accent: Color = LocalVaultColors.current.action,
+    trackColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.075f),
 ) {
     val raiden = com.sergey.animevault.ui.theme.LocalRaiden.current
     val target = if (progress.isFinite()) progress.coerceIn(0f, 1f) else 0f
@@ -37,7 +38,6 @@ fun WatchProgressBar(
         label = "watch-progress",
     )
     val animationsOff = LocalVaultVisualSettings.current.motion == VaultMotionMode.OFF
-    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.075f)
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(100))

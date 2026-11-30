@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AnimeVault · Project Renaissance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:28px;background:#dfd9cf;color:#292321;font:16px/1.5 system-ui,sans-serif}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px;max-width:1200px;margin:auto}
+h1{max-width:1200px;margin:0 auto 24px;font:44px Georgia,serif}
+h2{font-size:18px}
+.phone{min-height:520px;padding:18px;display:flex;flex-direction:column}
+.phone header,.phone nav{font:13px monospace;letter-spacing:.05em}
+.phone nav{margin-top:auto;padding:12px 0;border-top:1px solid currentColor}
+.phone p{margin:8px 0}
+.program{--signal:#ffc69b;background:#191716;color:#f3eae0}
+.program h3{font:49px/.97 Georgia;margin:18px 0}
+.feature{background:var(--signal);color:#2e1b14;padding:14px;margin:18px 0}
+.feature strong{display:block;font:28px Georgia}
+.line{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid #665b54}
+.line time{color:var(--signal);font:13px monospace;flex:0 0 auto}
+.stack{background:#f5efdc}
+.stack h3{font:36px Georgia;margin:10px 0}
+.stack details{border-top:2px solid;padding:15px 0}
+.stack summary{cursor:pointer;font-weight:bold}
+.stack details[open]{padding-bottom:38px}
+.signal{background:#19281d;color:#e8f3d7}
+.signal h3{font:30px monospace}
+.signal ol{margin:24px 0;padding-left:25px;border-left:2px solid #a4d16c}
+.signal li{padding:0 0 24px}
+.signal time{display:block;font:13px monospace;color:#c5ed92}
+</style>
+<h1>Три способа открыть AnimeVault</h1>
+<main>
+<section><h2>Программа</h2><div class="phone program">
+<header>ANIMEVAULT</header><h3>Что посмотрим?</h3>
+<div class="feature"><small>ПРОДОЛЖИТЬ · СЕРИЯ 08</small><strong>Парадокс ветра</strong><span>▶ Осталось 12 минут</span></div>
+<div class="line"><time>СЕГОДНЯ</time><b>Новые серии</b></div>
+<div class="line"><time>22:10</time><span>Сад ночных поездов</span></div>
+<div class="line"><time>23:30</time><span>Город под водой</span></div>
+<nav>Главная　 Каталог　 Библиотека</nav>
+</div><p>Старт с незавершённого просмотра, затем программа релизов. Каталог открывается напрямую.</p></section>
+<section><h2>Картотека</h2><div class="phone stack">
+<header>БИБЛИОТЕКА / ЯЩИКИ</header><h3>Мои подборки</h3>
+<details open><summary>Смотрю</summary><p>Парадокс ветра</p><p>Серия 8 · 12 минут</p></details>
+<details><summary>Сохранённое</summary><p>Сад ночных поездов</p></details>
+<details><summary>На устройстве</summary><p>Загруженные серии</p></details>
+<details><summary>Архив</summary><p>История просмотров</p></details>
+<nav>Поиск по ящикам　 ↗</nav>
+</div><p>Библиотека становится входом. Пользователь раскрывает свои подборки на месте и переходит между связанными записями.</p></section>
+<section><h2>Эфир</h2><div class="phone signal">
+<header>ANIMEVAULT / РАСПИСАНИЕ</header><h3>Понедельник</h3>
+<ol><li><time>21:00 · ВЫШЛО</time>Сад ночных поездов</li><li><time>СЕЙЧАС</time>Парадокс ветра · просмотр прерван</li><li><time>23:30 · ОЖИДАЕТСЯ</time>Город под водой</li></ol>
+<nav>Вчера　 Сегодня　 Завтра</nav>
+</div><p>Ось времени заменяет главную. Основной жест — перемещение между датами и переход к событиям.</p></section>
+</main>
+</html>

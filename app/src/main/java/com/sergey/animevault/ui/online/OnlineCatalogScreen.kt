@@ -7,7 +7,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import com.sergey.animevault.ui.title.animeTitle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
@@ -37,13 +36,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Settings
@@ -78,8 +75,6 @@ import com.sergey.animevault.ui.components.VaultPosterCard
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
@@ -100,7 +95,6 @@ import com.sergey.animevault.data.online.healthScore
 import com.sergey.animevault.data.metadata.TenraiCatalogItem
 import com.sergey.animevault.ui.components.VaultActionCard
 import com.sergey.animevault.ui.components.VaultFilterChip
-import com.sergey.animevault.ui.components.AnimeBrandTitle
 import com.sergey.animevault.ui.components.VaultSearchField
 import com.sergey.animevault.ui.components.VaultSheetHeader
 import com.sergey.animevault.ui.components.VaultTopBarAction
@@ -1534,7 +1528,7 @@ private fun OnlineReleaseListCard(
     VaultInteractivePanel(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        role = VaultSurfaceRole.Card,
+        role = VaultSurfaceRole.Ruled,
         shape = RoundedCornerShape(VaultRadius.large),
         accent = accent,
     ) {

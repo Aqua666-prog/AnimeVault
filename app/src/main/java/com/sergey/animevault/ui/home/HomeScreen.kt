@@ -1,25 +1,27 @@
 package com.sergey.animevault.ui.home
 
 import com.sergey.animevault.ui.title.animeTitle
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -39,17 +41,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalInspectionMode
-import com.sergey.animevault.ui.theme.LocalVaultVisualSettings
-import com.sergey.animevault.ui.theme.vaultMotionDuration
-import com.sergey.animevault.ui.design.VaultMotion
-import com.sergey.animevault.ui.preferences.VaultMotionMode
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,9 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.text.font.FontWeight
-import com.sergey.animevault.ui.components.VaultArtworkSource
+import com.sergey.animevault.ui.components.VaultAdaptiveHero
 import com.sergey.animevault.ui.components.VaultEmptyState
 import com.sergey.animevault.ui.design.VaultSpacing
 import com.sergey.animevault.ui.design.VaultRadius
@@ -68,9 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sergey.animevault.data.metadata.TenraiCatalogItem
-import com.sergey.animevault.ui.components.AnimeBrandTitle
 import com.sergey.animevault.ui.components.VaultArtwork
-import com.sergey.animevault.ui.components.VaultPosterCard
 import com.sergey.animevault.ui.components.VaultPrimaryButton
 import com.sergey.animevault.ui.components.VaultSectionHeader
 import com.sergey.animevault.ui.components.VaultSkeletonBlock
@@ -78,7 +67,6 @@ import com.sergey.animevault.ui.components.VaultTopBarAction
 import com.sergey.animevault.ui.components.WatchProgressBar
 import com.sergey.animevault.ui.components.vaultClickable
 import com.sergey.animevault.ui.components.vaultTitleArtwork
-import com.sergey.animevault.ui.navigation.VaultSharedPosterKey
 import com.sergey.animevault.ui.theme.LocalVaultColors
 import com.sergey.animevault.util.formatEpisodeNumber
 
@@ -95,11 +83,12 @@ fun HomeRoute(
     onOpenOnlineTitle: (String, String) -> Unit,
     onPlayOnlineEpisode: (String, String, String) -> Unit,
     onDiscoverTitle: (String) -> Unit,
+    onOpenCalendar: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreen(state, onOpenOffline, onOpenOnline, onOpenClips, onOpenSettings, onOpenStatistics,
         onOpenLocalTitle, onPlayLocalEpisode, onOpenOnlineTitle, onPlayOnlineEpisode, onDiscoverTitle,
-        viewModel::refreshDiscovery, viewModel::nextFeatured, viewModel::toggleFeaturedFavorite)
+        viewModel::refreshDiscovery, viewModel::nextFeatured, viewModel::toggleFeaturedFavorite, onOpenCalendar)
 }
 
 @Composable
@@ -118,124 +107,86 @@ fun HomeScreen(
     onRefresh: () -> Unit,
     onNextFeatured: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onOpenCalendar: (() -> Unit)? = null,
 ) {
-    val feed = uiState.discovery
     val playContinue: (HomeContinueItem) -> Unit = { item ->
         when (item) {
             is HomeContinueItem.Local -> onPlayLocalEpisode(item.episodeId)
             is HomeContinueItem.Online -> onPlayOnlineEpisode(item.providerId, item.releaseId, item.episodeId)
         }
     }
-    val motion = LocalVaultVisualSettings.current.motion
-    val preview = LocalInspectionMode.current
-    val entrance = remember { Animatable(if (motion == VaultMotionMode.OFF || preview) 1f else 0f) }
-    val duration = vaultMotionDuration(VaultMotion.standard)
-    LaunchedEffect(motion) {
-        if (motion == VaultMotionMode.OFF || preview) entrance.snapTo(1f)
-        else {
-            entrance.animateTo(1f, tween(duration))
-        }
-    }
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = entrance.value }, contentPadding = PaddingValues(bottom = VaultSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item(key = "hero") {
-            HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured,
-                onToggleFavorite, onOpenOffline, onOpenClips, onOpenSettings, onOpenStatistics)
-        }
-        if (uiState.continueWatching.isNotEmpty()) {
-            item(key = "continue") {
-                Column {
-                    VaultSectionHeader("Продолжить просмотр")
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(uiState.continueWatching, key = HomeContinueItem::stableKey) { item ->
-                            ContinueWatchingCard(item, { playContinue(item) })
-                        }
+    val feed = uiState.discovery
+    val ongoing = feed.releases.filter { it.isOngoing }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier.widthIn(max = 780.dp).fillMaxSize(),
+            contentPadding = PaddingValues(bottom = VaultSpacing.xxl),
+        ) {
+            item(key = "masthead") {
+                HomeMasthead(onOpenOnline, onOpenOffline, onOpenClips, onOpenStatistics, onOpenSettings, onOpenCalendar)
+            }
+            uiState.continueWatching.firstOrNull()?.let { current ->
+                item(key = "current") {
+                    HomeCurrentBroadcast(current, onPlay = { playContinue(current) })
+                }
+            }
+            if (feed.featured != null || uiState.continueWatching.isEmpty()) {
+                item(key = "feature") {
+                    HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured, onToggleFavorite)
+                }
+            }
+            if (uiState.continueWatching.size > 1) {
+                item(key = "continue-heading") { VaultSectionHeader("Продолжить просмотр") }
+                items(uiState.continueWatching.drop(1), key = { "continue:${it.stableKey}" }) { item ->
+                    HomeProgramRow(animeTitle(item), item.posterUri, continueSubtitle(item)) { playContinue(item) }
+                }
+            }
+            programSection("today", "Новые серии сегодня", feed.today, onDiscoverTitle)
+            if (ongoing.isNotEmpty()) {
+                item(key = "ongoing-heading") { VaultSectionHeader("Сейчас выходит") }
+                items(ongoing, key = { "ongoing:${it.providerId}|${it.id}" }) { release ->
+                    HomeProgramRow(animeTitle(release), release.posterUrl,
+                        listOfNotNull(release.year?.toString(), release.type).joinToString(" · ")) {
+                        onOpenOnlineTitle(release.providerId, release.id)
                     }
                 }
             }
-        }
-        if (feed.today.isNotEmpty()) item(key = "today") {
-            HomeDiscoveryShelf("Новые серии", feed.today, "Сегодня по расписанию", onDiscoverTitle)
-        }
-        val ongoing = feed.releases.filter { it.isOngoing }
-        if (ongoing.isNotEmpty()) item(key = "ongoing") {
-            Column {
-                VaultSectionHeader("Сейчас выходит")
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(ongoing, key = { "${it.providerId}|${it.id}" }) { card ->
-                        VaultPosterCard(animeTitle(card), card.posterUrl, { onOpenOnlineTitle(card.providerId, card.id) },
-                            Modifier.width(136.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)), metadata = listOfNotNull(card.year?.toString(), card.type).joinToString(" · "),
-                            sharedKey = VaultSharedPosterKey("online:${card.providerId}", card.id), imageFirst = true)
+            val discovery = feed.releases.filterNot { it.isOngoing }.take(12)
+            if (discovery.isNotEmpty()) {
+                item(key = "discovery-heading") { VaultSectionHeader("Из каталога") }
+                items(discovery, key = { "discovery:${it.providerId}|${it.id}" }) { release ->
+                    val saved = "${release.providerId}|${release.id}" in uiState.onlineFavoriteKeys
+                    HomeProgramRow(animeTitle(release), release.posterUrl,
+                        listOfNotNull(release.year?.toString(), release.type, "В библиотеке".takeIf { saved }).joinToString(" · ")) {
+                        onOpenOnlineTitle(release.providerId, release.id)
                     }
                 }
             }
-        }
-        if (feed.releases.isNotEmpty()) {
-            item(key = "discovery") {
-                Column {
-                    VaultSectionHeader("Откройте для себя", "Истории для вашего следующего вечера")
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(feed.releases.take(12), key = { "discovery:${it.providerId}|${it.id}" }) { card ->
-                            val continuing = uiState.continueWatching.any {
-                                it is HomeContinueItem.Online && it.providerId == card.providerId && it.releaseId == card.id
-                            }
-                            VaultPosterCard(animeTitle(card), card.posterUrl,
-                                { onOpenOnlineTitle(card.providerId, card.id) },
-                                Modifier.width(136.dp * fontScale),
-                                metadata = listOfNotNull(card.year?.toString(), card.type).joinToString(" · "),
-                                badge = when {
-                                    continuing -> "Смотрите"
-                                    "${card.providerId}|${card.id}" in uiState.onlineFavoriteKeys -> "В библиотеке"
-                                    card.isOngoing -> "Выходит"
-                                    else -> null
-                                },
-                                // Ongoing releases already own a shared element in the shelf above.
-                                sharedKey = if (card.isOngoing) null else VaultSharedPosterKey("online:${card.providerId}", card.id),
-                                imageFirst = true)
-                        }
+            if (feed.loading && feed.releases.isEmpty()) {
+                item(key = "catalog-loading") {
+                    VaultSectionHeader("Загружаем каталог")
+                    repeat(2) {
+                        VaultSkeletonBlock(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp).height(56.dp))
                     }
                 }
             }
-        } else if (feed.loading) {
-            item(key = "catalog-loading") {
-                Column(Modifier.padding(VaultSpacing.lg), verticalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
-                    Text("Загружаем подборки", style = MaterialTheme.typography.titleMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
-                        repeat(2) { VaultSkeletonBlock(Modifier.weight(1f).aspectRatio(2f / 3f)) }
+            programSection("season", "Текущий сезон", feed.season, onDiscoverTitle)
+            programSection("upcoming", "Скоро", feed.upcoming, onDiscoverTitle)
+            if (uiState.recentlyAdded.isNotEmpty()) {
+                item(key = "local-heading") { VaultSectionHeader("На вашем устройстве") }
+                items(uiState.recentlyAdded, key = { "local:${it.id}" }) { title ->
+                    HomeProgramRow(animeTitle(title), title.posterUri, "${title.episodeCount} серий") {
+                        onOpenLocalTitle(title.id)
                     }
                 }
             }
-        } else if (feed.message == null) {
-            item(key = "catalog-empty") {
-                VaultEmptyState(Icons.Outlined.Search, "Найдите свою историю",
-                    "В подборке пока нет тайтлов. Откройте каталог и выберите аниме по настроению.",
-                    actionLabel = "Открыть каталог", onAction = onOpenOnline)
-            }
-        }
-        if (feed.season.isNotEmpty()) item(key = "season") {
-            HomeDiscoveryShelf("Текущий сезон", feed.season, null, onDiscoverTitle)
-        }
-        if (feed.upcoming.isNotEmpty()) item(key = "upcoming") {
-            HomeDiscoveryShelf("Скоро", feed.upcoming, null, onDiscoverTitle)
-        }
-        if (uiState.recentlyAdded.isNotEmpty()) item(key = "local") {
-            Column {
-                VaultSectionHeader("На вашем устройстве")
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(uiState.recentlyAdded, key = { it.id }) { title ->
-                        VaultPosterCard(animeTitle(title), title.posterUri, { onOpenLocalTitle(title.id) }, Modifier.width(136.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
-                            metadata = "${title.episodeCount} серий", sharedKey = VaultSharedPosterKey("local", title.id.toString()), imageFirst = true)
-                    }
+            feed.message?.let { message ->
+                item(key = "retry") {
+                    VaultEmptyState(Icons.Outlined.Search, message,
+                        "Сохранённые тайтлы и продолжение просмотра остаются доступны.",
+                        actionLabel = "Повторить", onAction = onRefresh)
                 }
             }
-        }
-        if (feed.message != null) item(key = "retry") {
-            VaultEmptyState(Icons.Outlined.Search, feed.message,
-                "Попробуйте ещё раз. Сохранённые тайтлы и продолжение просмотра остаются доступны.",
-                actionLabel = "Повторить", onAction = onRefresh)
         }
     }
 }
@@ -248,27 +199,105 @@ private fun HomeHero(
     onPlay: (String, String, String) -> Unit,
     onNext: () -> Unit,
     onFavorite: () -> Unit,
-    onOpenOffline: () -> Unit,
-    onOpenClips: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenStatistics: () -> Unit,
 ) {
     val feed = uiState.discovery
     val featured = feed.featured
-    val details = feed.featuredDetails
-    // Only use details belonging to the visible release while asynchronous metadata updates arrive.
-    val visibleDetails = details?.takeIf { it.providerId == featured?.providerId && it.id == featured?.id }
+    val visibleDetails = feed.featuredDetails?.takeIf { it.providerId == featured?.providerId && it.id == featured?.id }
     val resume = uiState.continueWatching.filterIsInstance<HomeContinueItem.Online>()
         .firstOrNull { it.providerId == featured?.providerId && it.releaseId == featured?.id }
-    var showMenu by remember { mutableStateOf(false) }
+    if (featured == null) {
+        if (feed.loading) {
+            VaultSectionHeader("Загружаем подборку")
+            VaultSkeletonBlock(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(96.dp))
+        } else {
+            VaultEmptyState(Icons.Outlined.Search, "Найдите аниме",
+                "Выберите тайтл в каталоге.", actionLabel = "Открыть каталог", onAction = onOpenCatalog)
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(VaultSpacing.lg),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { AnimeBrandTitle("Что посмотрим?") }
+        VaultSectionHeader("Из афиши")
+        VaultAdaptiveHero(
+            title = animeTitle(featured),
+            bannerSources = feed.featuredArtwork,
+            posterSources = vaultTitleArtwork(providerPoster = featured.posterUrl),
+            details = {
+                val meta = listOfNotNull(featured.year?.toString(), featured.type,
+                    featured.episodeCount?.let { "$it серий" })
+                if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                visibleDetails?.genres?.takeIf { it.isNotEmpty() }?.let { genres ->
+                    Text(genres.take(3).joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            actions = {
+                Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
+                    visibleDetails?.description?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 3,
+                            overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    resume?.let {
+                        Text(continueSubtitle(it), style = MaterialTheme.typography.labelMedium)
+                        WatchProgressBar(it.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress))
+                    }
+                    val episode = visibleDetails?.episodes?.firstOrNull { it.hasStream }
+                    VaultPrimaryButton(
+                        text = when {
+                            resume != null -> "Продолжить"
+                            episode != null -> "Смотреть"
+                            else -> "Открыть тайтл"
+                        },
+                        onClick = {
+                            when {
+                                resume != null -> onPlay(resume.providerId, resume.releaseId, resume.episodeId)
+                                episode != null -> onPlay(featured.providerId, featured.id, episode.id)
+                                else -> onOpenTitle(featured.providerId, featured.id)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = Icons.Outlined.PlayArrow,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { onOpenTitle(featured.providerId, featured.id) },
+                            modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
+                        ) { Text("О тайтле") }
+                        if (visibleDetails != null) {
+                            val favorite = "${visibleDetails.providerId}|${visibleDetails.id}" in uiState.onlineFavoriteKeys
+                            VaultTopBarAction(if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
+                                if (favorite) "Убрать из библиотеки" else "Добавить в библиотеку", onFavorite)
+                        }
+                        if (feed.releases.size > 1) VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
+                    }
+                }
+            })
+    }
+}
+
+@Composable
+private fun HomeMasthead(
+    onOpenCatalog: () -> Unit,
+    onOpenOffline: () -> Unit,
+    onOpenClips: () -> Unit,
+    onOpenStatistics: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenCalendar: (() -> Unit)?,
+) {
+    var showMenu by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("ANIMEVAULT", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
             VaultTopBarAction(Icons.Outlined.Search, "Найти аниме", onOpenCatalog)
             Box {
                 VaultTopBarAction(Icons.Outlined.MoreVert, "Ещё", { showMenu = true })
                 DropdownMenu(showMenu, { showMenu = false }) {
+                    if (onOpenCalendar != null) {
+                        DropdownMenuItem(text = { Text("Календарь релизов") }, onClick = {
+                            showMenu = false
+                            onOpenCalendar()
+                        })
+                    }
                     DropdownMenuItem(text = { Text("На устройстве") }, onClick = { showMenu = false; onOpenOffline() })
                     DropdownMenuItem(text = { Text("Клипы") }, onClick = { showMenu = false; onOpenClips() })
                     DropdownMenuItem(text = { Text("Статистика") }, onClick = { showMenu = false; onOpenStatistics() })
@@ -276,112 +305,67 @@ private fun HomeHero(
                 }
             }
         }
-        HomeSpotlight(
-            title = featured?.let { animeTitle(it) } ?: if (feed.loading) "Выбираем историю для вас" else "Ваша следующая история",
-            artwork = if (featured == null) emptyList() else feed.featuredArtwork.ifEmpty { vaultTitleArtwork(providerPoster = featured.posterUrl) },
-            details = {
-                Text(if (resume != null) "ПРОДОЛЖИТЬ ИСТОРИЮ" else "ВЫБОР ВЕЧЕРА",
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                val meta = listOfNotNull(featured?.year?.toString(), featured?.type,
-                    featured?.episodeCount?.let { "$it серий" })
-                if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(visibleDetails?.genres?.take(3)?.joinToString(" · ").orEmpty(),
-                    style = MaterialTheme.typography.labelMedium, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            actions = {
-                Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
-                    Text(visibleDetails?.description?.takeIf { it.isNotBlank() }
-                        ?: "Выберите историю по настроению — и погрузитесь в её мир.",
-                        style = MaterialTheme.typography.bodyMedium, maxLines = 3,
-                        overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    resume?.let {
-                        Text(continueSubtitle(it), style = MaterialTheme.typography.labelMedium)
-                        WatchProgressBar(it.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress))
-                    }
-                    val episode = visibleDetails?.episodes?.firstOrNull { it.hasStream }
-                    VaultPrimaryButton(
-                        text = when { resume != null -> "Продолжить"; featured == null -> "Найти аниме"
-                            episode != null -> "Смотреть"; else -> "Открыть тайтл" },
-                        onClick = {
-                            when {
-                                resume != null -> onPlay(resume.providerId, resume.releaseId, resume.episodeId)
-                                featured == null -> onOpenCatalog()
-                                episode != null -> onPlay(featured.providerId, featured.id, episode.id)
-                                else -> onOpenTitle(featured.providerId, featured.id)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.PlayArrow)
-                    if (featured != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(
-                                onClick = { onOpenTitle(featured.providerId, featured.id) },
-                                modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
-                            ) { Text("О тайтле") }
-                            if (visibleDetails != null) {
-                                val favorite = "${visibleDetails.providerId}|${visibleDetails.id}" in uiState.onlineFavoriteKeys
-                                VaultTopBarAction(if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
-                                    if (favorite) "Убрать из библиотеки" else "Добавить в библиотеку", onFavorite)
-                            }
-                            if (feed.releases.size > 1) VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
-                        }
-                    }
+        Text("Что посмотрим?", Modifier.semantics { heading() }, style = MaterialTheme.typography.displayLarge)
+    }
+}
+
+@Composable
+private fun HomeCurrentBroadcast(item: HomeContinueItem, onPlay: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onPlay,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        color = colors.secondary,
+        contentColor = colors.onSecondary,
+    ) {
+        Column {
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Продолжить просмотр", style = MaterialTheme.typography.labelMedium)
+                    Text(animeTitle(item), style = MaterialTheme.typography.headlineMedium)
+                    Text(continueSubtitle(item), style = MaterialTheme.typography.bodyMedium)
                 }
-            })
-    }
-}
-
-/**
- * Image-first home spotlight. Artwork is decorative and cannot impose a fixed height
- * on title, metadata or actions. VaultArtwork supplies the theme-aware fade and fallback.
- */
-@Composable
-private fun HomeSpotlight(
-    title: String,
-    artwork: List<VaultArtworkSource>,
-    details: @Composable () -> Unit,
-    actions: @Composable () -> Unit,
-) {
-    BoxWithConstraints(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-        val wide = maxWidth >= 600.dp
-        val artworkHeight = if (wide) 300.dp else 224.dp
-        val hasArtwork = artwork.isNotEmpty()
-        if (hasArtwork) {
-            VaultArtwork(
-                artwork, Modifier.fillMaxWidth().height(artworkHeight),
-                backdrop = true,
-            )
-        }
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = VaultSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
-        ) {
-            // Start text at the opaque end of the artwork fade to guarantee legibility.
-            if (hasArtwork) Spacer(Modifier.height(artworkHeight))
-            Text(
-                title, modifier = Modifier.semantics { heading() },
-                style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            details()
-            Spacer(Modifier.height(VaultSpacing.sm))
-            actions()
-        }
-    }
-}
-
-@Composable
-private fun HomeDiscoveryShelf(title: String, items: List<TenraiCatalogItem>, subtitle: String?, onSelect: (String) -> Unit) {
-    Column {
-        VaultSectionHeader(title, subtitle)
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(items, key = { it.malId }) { item ->
-                VaultPosterCard(animeTitle(item), item.imageUrl, { onSelect(item.title) }, Modifier.width(136.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
-                    metadata = listOfNotNull(item.year?.toString(), item.type).joinToString(" · "), imageFirst = true)
+                Icon(Icons.Outlined.PlayArrow, null, Modifier.size(32.dp))
             }
+            WatchProgressBar(item.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress),
+                accent = colors.onSecondary, trackColor = colors.onSecondary.copy(alpha = .2f))
+        }
+    }
+}
+
+private fun LazyListScope.programSection(
+    keyPrefix: String,
+    title: String,
+    releases: List<TenraiCatalogItem>,
+    onSelect: (String) -> Unit,
+) {
+    if (releases.isEmpty()) return
+    item(key = "$keyPrefix-heading") { VaultSectionHeader(title) }
+    items(releases, key = { "$keyPrefix:${it.malId}" }) { release ->
+        HomeProgramRow(animeTitle(release), release.imageUrl,
+            listOfNotNull(release.year?.toString(), release.type).joinToString(" · ")) { onSelect(release.title) }
+    }
+}
+
+@Composable
+private fun HomeProgramRow(title: String, poster: String?, metadata: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            VaultArtwork(vaultTitleArtwork(providerPoster = poster), Modifier.width(42.dp).aspectRatio(2f / 3f))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (metadata.isNotBlank()) {
+                    Text(metadata, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Icon(Icons.Outlined.ChevronRight, null, Modifier.size(20.dp))
         }
     }
 }

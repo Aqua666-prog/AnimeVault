@@ -1,9 +1,5 @@
 package com.sergey.animevault.ui.title
 
-import com.sergey.animevault.ui.design.VaultMotion
-import com.sergey.animevault.ui.theme.vaultMotionDuration
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.platform.LocalDensity
 import com.sergey.animevault.ui.title.TitleSectionTab
 import com.sergey.animevault.ui.title.animeTitle
 import androidx.compose.foundation.BorderStroke
@@ -76,6 +72,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import com.sergey.animevault.ui.design.vaultTopRule
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Share
@@ -380,7 +378,6 @@ fun TitleDetailScreen(
                             { onPlayEpisode(episodeId) }
                         },
                         onOpenOnline = onOpenOnlineTitle,
-                        scrollState = listState,
                         secondaryActions = {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Surface(onClick = { showLibrary = true }, modifier = Modifier.weight(1f),
@@ -822,13 +819,12 @@ internal fun EpisodeCard(
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RectangleShape,
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.82f)
         } else {
-            LocalVaultColors.current.card
+            MaterialTheme.colorScheme.background
         },
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
@@ -837,7 +833,7 @@ internal fun EpisodeCard(
         ),
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.vaultTopRule().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClick) {

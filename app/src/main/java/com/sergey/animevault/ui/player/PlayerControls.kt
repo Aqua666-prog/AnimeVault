@@ -13,7 +13,6 @@ import com.sergey.animevault.ui.design.VaultSize
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.heightIn
@@ -236,6 +235,10 @@ internal fun PlayerTimelineContent(snapshot: PlayerUiSnapshot, skipSettings: Pla
     val progress = if (snapshot.durationMs > 0L) displayedPosition.toFloat() / duration.toFloat() else 0f
     val buffered = if (snapshot.durationMs > 0L) snapshot.bufferedPositionMs.coerceIn(0L, duration).toFloat() / duration.toFloat() else 0f
 
+    val openingColor = Color(0xFFABC8FF)
+    val endingColor = MaterialTheme.colorScheme.tertiary
+    val timecode = MaterialTheme.typography.labelMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+
     Column(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -246,8 +249,6 @@ internal fun PlayerTimelineContent(snapshot: PlayerUiSnapshot, skipSettings: Pla
             val inactive = Color.White.copy(alpha = 0.30f)
             val bufferedColor = Color.White.copy(alpha = 0.56f)
             val active = LocalVaultColors.current.action
-            val opening = MaterialTheme.colorScheme.primary.copy(alpha = 0.88f)
-            val ending = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -279,8 +280,8 @@ internal fun PlayerTimelineContent(snapshot: PlayerUiSnapshot, skipSettings: Pla
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx(), 8.dp.toPx()),
                     )
                 }
-                segment(skipSettings.openingStartMs, skipSettings.openingEndMs, opening)
-                segment(skipSettings.endingStartMs, skipSettings.endingEndMs, ending)
+                segment(skipSettings.openingStartMs, skipSettings.openingEndMs, openingColor)
+                segment(skipSettings.endingStartMs, skipSettings.endingEndMs, endingColor)
                 drawRoundRect(
                     color = active,
                     topLeft = Offset(0f, y - 2.dp.toPx()),
@@ -317,20 +318,20 @@ internal fun PlayerTimelineContent(snapshot: PlayerUiSnapshot, skipSettings: Pla
         ) {
             Text(
                 text = if (snapshot.durationMs > 0L) formatZenithTime(displayedPosition) else formatZenithTime(snapshot.positionMs),
-                style = MaterialTheme.typography.labelMedium,
+                style = timecode,
                 color = Color.White,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (snapshot.durationMs > 0L && skipSettings.openingEndMs > skipSettings.openingStartMs) {
-                    TimelineLegend("OP", MaterialTheme.colorScheme.primary.copy(alpha = 0.88f))
+                    TimelineLegend("OP", openingColor)
                 }
                 if (snapshot.durationMs > 0L && skipSettings.endingEndMs > skipSettings.endingStartMs) {
-                    TimelineLegend("ED", MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f))
+                    TimelineLegend("ED", endingColor)
                 }
             }
             Text(
                 text = if (snapshot.durationMs > 0L) formatZenithTime(snapshot.durationMs) else "--:--",
-                style = MaterialTheme.typography.labelMedium,
+                style = timecode,
                 color = Color.White,
             )
         }

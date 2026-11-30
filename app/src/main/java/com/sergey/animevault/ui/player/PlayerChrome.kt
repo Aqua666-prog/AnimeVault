@@ -133,7 +133,7 @@ internal fun PlayerNowPlayingBar(
         modifier = modifier,
         color = Color.Black.copy(alpha = .90f),
         contentColor = Color.White,
-        shape = RoundedCornerShape(VaultRadius.medium),
+        shape = androidx.compose.ui.graphics.RectangleShape,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
         shadowElevation = 0.dp,
     ) {
@@ -143,16 +143,16 @@ internal fun PlayerNowPlayingBar(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Surface(
-                modifier = Modifier.size(7.dp),
-                shape = CircleShape,
+                modifier = Modifier.size(width = 3.dp, height = 28.dp),
+                shape = androidx.compose.ui.graphics.RectangleShape,
                 color = LocalVaultColors.current.action,
             ) {}
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     color = Color.White,
                 )

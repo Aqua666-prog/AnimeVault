@@ -77,6 +77,26 @@ class AscensionVisualTest {
     }
 
     @Test
+    @Config(qualifiers = "ru-rRU-w320dp-h640dp-mdpi")
+    fun homeResumeLargeText() {
+        var selectedEpisode: Triple<String, String, String>? = null
+        snapshot("home-resume-large-font", fontScale = 2f, preset = GraphicsPreset.PERFORMANCE) {
+            HomeScreen(
+                HomePreviewCases().values.elementAt(1),
+                onOpenOffline = {}, onOpenOnline = {}, onOpenClips = {},
+                onOpenSettings = {}, onOpenStatistics = {}, onOpenLocalTitle = {},
+                onPlayLocalEpisode = {}, onOpenOnlineTitle = { _, _ -> },
+                onPlayOnlineEpisode = { provider, release, episode ->
+                    selectedEpisode = Triple(provider, release, episode)
+                },
+                onDiscoverTitle = {}, onRefresh = {}, onNextFeatured = {}, onToggleFavorite = {},
+            )
+        }
+        compose.onNodeWithText("Продолжить просмотр").assertIsDisplayed().performClick()
+        org.junit.Assert.assertEquals(Triple("preview", "1", "ep7"), selectedEpisode)
+    }
+
+    @Test
     fun catalog() = snapshot("catalog", preset = GraphicsPreset.PERFORMANCE) {
         Catalog(CatalogPreviewCases().values.first())
     }

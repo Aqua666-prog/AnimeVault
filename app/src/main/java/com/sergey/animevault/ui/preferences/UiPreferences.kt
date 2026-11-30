@@ -196,7 +196,7 @@ class UiPreferences(context: Context) {
 
     fun onlineLayout(): CatalogLayout = enumValue(
         key = KEY_ONLINE_LAYOUT,
-        default = CatalogLayout.GRID,
+        default = CatalogLayout.LIST,
     )
 
     fun setOnlineLayout(layout: CatalogLayout) {

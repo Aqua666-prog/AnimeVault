@@ -4,7 +4,6 @@ import com.sergey.animevault.ui.title.animeTitle
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronLeft
@@ -25,7 +23,6 @@ import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,14 +42,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.RectangleShape
+import com.sergey.animevault.ui.design.vaultTopRule
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.sergey.animevault.data.metadata.AiringScheduleClient
 import com.sergey.animevault.data.metadata.VaultAiringEpisode
 import com.sergey.animevault.ui.components.VaultEmptyState
@@ -329,31 +325,22 @@ internal fun AnimeCalendarContent(
                                 else onOpenAniList(item.mediaId)
                             },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            shape = RoundedCornerShape(18.dp),
-                            color = if (upcoming) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
-                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                            shape = RectangleShape,
+                            color = if (upcoming) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.background,
                         ) {
                             Row(
-                                modifier = Modifier.padding(12.dp),
+                                modifier = Modifier.vaultTopRule().padding(vertical = 10.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Box(modifier = Modifier.size(width = 76.dp, height = 100.dp)
-                                    .clip(RoundedCornerShape(10.dp))) {
-                                    item.coverUrl?.let { url ->
-                                        AsyncImage(
-                                            model = url,
-                                            contentDescription = "Постер ${animeTitle(item)}",
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop,
-                                        )
-                                    } ?: Icon(
-                                        Icons.Outlined.Movie,
-                                        contentDescription = "Постер отсутствует",
-                                        modifier = Modifier.align(Alignment.Center).size(28.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                Text(
+                                    timeFormat.format(Date(item.airingAtSeconds * 1000L)),
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -374,7 +361,7 @@ internal fun AnimeCalendarContent(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        "Серия ${item.episode} · ${timeFormat.format(Date(item.airingAtSeconds * 1000L))}",
+                                        "Серия ${item.episode}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

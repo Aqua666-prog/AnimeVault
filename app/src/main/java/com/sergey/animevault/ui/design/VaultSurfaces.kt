@@ -14,6 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -26,6 +29,7 @@ import com.sergey.animevault.ui.theme.vaultMotionDuration
 
 /** Semantic surface roles used across AnimeVault instead of arbitrary card colours. */
 enum class VaultSurfaceRole {
+    Ruled,
     Quiet,
     Card,
     Glass,
@@ -40,6 +44,7 @@ private fun vaultContainerColor(
 ): Color {
     val colors = MaterialTheme.colorScheme
     return when (role) {
+        VaultSurfaceRole.Ruled -> colors.background
         VaultSurfaceRole.Quiet -> colors.surface.copy(alpha = 0.42f)
         VaultSurfaceRole.Card -> LocalVaultColors.current.card
         VaultSurfaceRole.Glass -> colors.surface.copy(alpha = VaultAlpha.glass)
@@ -54,12 +59,14 @@ private fun vaultBorder(
     accent: Color,
 ): BorderStroke? {
     val colors = MaterialTheme.colorScheme
+    if (role == VaultSurfaceRole.Ruled) return null
     if (com.sergey.animevault.ui.theme.LocalRaiden.current.enabled && role != VaultSurfaceRole.Quiet)
         return BorderStroke(VaultSize.hairline, androidx.compose.ui.graphics.Brush.linearGradient(listOf(
             com.sergey.animevault.ui.theme.LocalRaiden.current.gold.copy(alpha = .32f),
             colors.outlineVariant.copy(alpha = .15f), accent.copy(alpha = .30f))))
     return when (role) {
         // Quiet/Card/Elevated surfaces are separated by tone and depth, not boxes around boxes.
+        VaultSurfaceRole.Ruled,
         VaultSurfaceRole.Quiet,
         VaultSurfaceRole.Card,
         VaultSurfaceRole.Elevated -> null
@@ -83,7 +90,7 @@ private fun vaultShadow(role: VaultSurfaceRole): Dp {
     val visuals = LocalVaultVisualSettings.current
     if (visuals.effectivePreset == GraphicsPreset.PERFORMANCE) return 0.dp
     return when (role) {
-        VaultSurfaceRole.Quiet -> 0.dp
+        VaultSurfaceRole.Ruled, VaultSurfaceRole.Quiet -> 0.dp
         VaultSurfaceRole.Card -> 1.dp
         VaultSurfaceRole.Glass -> if (visuals.cinematicEffects) 5.dp else 2.dp
         VaultSurfaceRole.Elevated -> if (visuals.cinematicEffects) 8.dp else 4.dp
@@ -101,13 +108,13 @@ fun VaultPanel(
 ) {
     Surface(
         modifier = modifier,
-        shape = shape,
+        shape = if (role == VaultSurfaceRole.Ruled) RectangleShape else shape,
         color = vaultContainerColor(role, accent),
         border = vaultBorder(role, accent),
         tonalElevation = 0.dp,
         shadowElevation = vaultShadow(role),
     ) {
-        Box(Modifier.raidenEdge(), content = content)
+        Box(if (role == VaultSurfaceRole.Ruled) Modifier.vaultTopRule() else Modifier.raidenEdge(), content = content)
     }
 }
 
@@ -130,7 +137,7 @@ fun VaultInteractivePanel(
     val motion = LocalVaultVisualSettings.current.motion
     val pressDuration = vaultMotionDuration(if (pressed) VaultMotion.pressIn else VaultMotion.pressOut)
     val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && motion == VaultMotionMode.FULL) 0.985f else 1f,
+        targetValue = if (pressed && enabled && role != VaultSurfaceRole.Ruled && motion == VaultMotionMode.FULL) 0.985f else 1f,
         animationSpec = tween(durationMillis = pressDuration),
         label = "vault-panel-press",
     )
@@ -139,12 +146,21 @@ fun VaultInteractivePanel(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interactionSource,
-        shape = shape,
+        shape = if (role == VaultSurfaceRole.Ruled) RectangleShape else shape,
         color = vaultContainerColor(role, accent),
         border = vaultBorder(role, accent),
         tonalElevation = 0.dp,
         shadowElevation = vaultShadow(role),
     ) {
-        Box(Modifier.raidenEdge(), content = content)
+        Box(if (role == VaultSurfaceRole.Ruled) Modifier.vaultTopRule() else Modifier.raidenEdge(), content = content)
+    }
+}
+
+@Composable
+fun Modifier.vaultTopRule(): Modifier {
+    val rule = MaterialTheme.colorScheme.outlineVariant
+    return drawBehind {
+        val y = VaultSize.hairline.toPx() / 2
+        drawLine(rule, Offset(0f, y), Offset(size.width, y), strokeWidth = y * 2)
     }
 }

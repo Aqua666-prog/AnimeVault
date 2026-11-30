@@ -14,7 +14,8 @@ import androidx.compose.ui.Modifier
 @Composable
 fun AnimeBackdrop(content: @Composable BoxScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize().background(if (LocalRaiden.current.enabled) androidx.compose.ui.graphics.Brush.verticalGradient(listOf(LocalRaiden.current.dusk, colors.background)) else androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colors.background, colors.background)))) {
+    val canvas = Modifier.fillMaxSize().background(colors.background)
+    Box(canvas) {
         com.sergey.animevault.ui.design.RaidenHorizon()
         CompositionLocalProvider(LocalContentColor provides colors.onBackground) { content() }
     }
