@@ -15,7 +15,7 @@ class GraphicsPresetTest {
     val folder = TemporaryFolder()
 
     @Test
-    fun eachPresetIsPersistedAndDefaultIsBalanced() = runTest {
+    fun supportedPresetsPersistAndLegacyUltraMapsToBalanced() = runTest {
         val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
             File(folder.root, "graphics.preferences_pb")
         }
@@ -24,16 +24,17 @@ class GraphicsPresetTest {
 
         for (preset in GraphicsPreset.entries) {
             store.setPreset(preset)
-            assertEquals(preset, store.preset.first { it == preset })
+            val expected = GraphicsPreset.fromStorage(preset.storageId)
+            assertEquals(expected, store.preset.first { it == expected })
         }
         val anotherObserver = GraphicsPresetStore(dataStore, backgroundScope)
-        assertEquals(GraphicsPreset.CINEMATIC_ULTRA, anotherObserver.preset.filterNotNull().first())
+        assertEquals(GraphicsPreset.BALANCED, anotherObserver.preset.filterNotNull().first())
     }
 
     @Test
     fun powerSaveTemporarilyOverridesButDoesNotChangeSelection() {
         for (preset in GraphicsPreset.entries) {
-            assertEquals(preset, preset.effectivePreset(powerSaveMode = false))
+            assertEquals(GraphicsPreset.fromStorage(preset.storageId), preset.effectivePreset(powerSaveMode = false))
             assertEquals(GraphicsPreset.PERFORMANCE, preset.effectivePreset(powerSaveMode = true))
         }
         assertEquals(GraphicsPreset.BALANCED, GraphicsPreset.fromStorage("future-preset"))
