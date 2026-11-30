@@ -330,7 +330,10 @@ private fun HomeSpotlight(
             VaultArtwork(artwork, Modifier.fillMaxWidth().height(backdropHeight + 60.dp), backdrop = true)
             Box(Modifier.fillMaxWidth().height(backdropHeight + 60.dp).background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                    0f to Color.Transparent,
+                    0.45f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
+                    0.52f to MaterialTheme.colorScheme.background,
+                    1f to MaterialTheme.colorScheme.background
                 )
             ))
         }
