@@ -118,7 +118,6 @@ fun AnimeVaultTheme(
 ) {
     val device = LocalVaultDeviceState.current ?: readVaultDeviceState()
     val preset = graphicsPreset.effectivePreset(device.powerSaveMode)
-    val cinematic = preset == GraphicsPreset.CINEMATIC_ULTRA && !device.lowRam
     val colors = remember { vaultStaticColorScheme(VaultThemeMode.VAULT) }
     CompositionLocalProvider(
         LocalVaultDeviceState provides device,
@@ -127,11 +126,11 @@ fun AnimeVaultTheme(
         LocalVaultVisualSettings provides VaultVisualSettings(
             theme = VaultThemeMode.VAULT,
             blurEnabled = preset != GraphicsPreset.PERFORMANCE && !device.lowRam && Build.VERSION.SDK_INT >= 31,
-            cinematicEffects = cinematic,
+            cinematicEffects = false,
             powerSaveMode = device.powerSaveMode,
             effectivePreset = preset,
             motion = preset.motionMode(settings, device.animationsEnabled),
-            dynamicArtwork = !device.lowRam && (cinematic || (preset == GraphicsPreset.BALANCED && settings.dynamicArtwork)),
+            dynamicArtwork = !device.lowRam && preset == GraphicsPreset.BALANCED && settings.dynamicArtwork,
             decorativeAnimations = preset != GraphicsPreset.PERFORMANCE && settings.allowDecorativeMotion(device.animationsEnabled),
         ),
     ) {
