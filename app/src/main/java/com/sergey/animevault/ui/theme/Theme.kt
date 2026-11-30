@@ -20,12 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.sergey.animevault.ui.preferences.isRaiden
 import com.sergey.animevault.ui.preferences.allowDecorativeMotion
 import com.sergey.animevault.ui.preferences.AppearanceSettings
 import com.sergey.animevault.ui.preferences.GraphicsPreset
@@ -118,32 +116,16 @@ fun AnimeVaultTheme(
     graphicsPreset: GraphicsPreset = GraphicsPreset.BALANCED,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
     val device = LocalVaultDeviceState.current ?: readVaultDeviceState()
     val preset = graphicsPreset.effectivePreset(device.powerSaveMode)
     val cinematic = preset == GraphicsPreset.CINEMATIC_ULTRA && !device.lowRam
-    val colors = if (settings.theme == VaultThemeMode.DYNAMIC && Build.VERSION.SDK_INT >= 31) {
-        // Dynamic surfaces/navigation retain Vault's semantic action colour and contrasting ink.
-        androidx.compose.material3.dynamicDarkColorScheme(context).copy(
-            secondary = VaultLemon, onSecondary = VaultInk,
-            secondaryContainer = VaultAquaContainer, onSecondaryContainer = VaultLemonHighlight,
-            surfaceTint = Color.Transparent,
-        )
-    } else remember(settings.theme) { vaultStaticColorScheme(settings.theme) }
-    val raiden = settings.theme.isRaiden
+    val colors = remember { vaultStaticColorScheme(VaultThemeMode.VAULT) }
     CompositionLocalProvider(
         LocalVaultDeviceState provides device,
-        LocalRaiden provides raidenTokens(settings.theme),
-        LocalVaultColors provides VaultColors(
-            action = if (raiden) colors.secondary else VaultLemon,
-            actionPressed = if (raiden) colors.secondary.copy(alpha = .85f) else VaultLemonPressed,
-            onAction = if (raiden) colors.onSecondary else VaultInk,
-            highlight = if (raiden) colors.onSecondaryContainer else VaultLemonHighlight,
-            card = colors.surfaceContainer,
-            elevated = colors.surfaceContainerHigh, inactive = colors.onSurfaceVariant,
-            navigation = colors.primary),
+        LocalRaiden provides RaidenTokens(),
+        LocalVaultColors provides VaultColors(card = colors.surfaceContainer),
         LocalVaultVisualSettings provides VaultVisualSettings(
-            theme = settings.theme,
+            theme = VaultThemeMode.VAULT,
             blurEnabled = preset != GraphicsPreset.PERFORMANCE && !device.lowRam && Build.VERSION.SDK_INT >= 31,
             cinematicEffects = cinematic,
             powerSaveMode = device.powerSaveMode,
@@ -153,6 +135,6 @@ fun AnimeVaultTheme(
             decorativeAnimations = preset != GraphicsPreset.PERFORMANCE && settings.allowDecorativeMotion(device.animationsEnabled),
         ),
     ) {
-        MaterialTheme(colorScheme = colors, typography = if (raiden) RaidenTypography else AnimeVaultTypography, shapes = if (raiden) RaidenShapes else AnimeVaultShapes, content = content)
+        MaterialTheme(colorScheme = colors, typography = AnimeVaultTypography, shapes = AnimeVaultShapes, content = content)
     }
 }
