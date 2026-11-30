@@ -12,6 +12,7 @@ on:
       - 'v*'
     branches:
       - main
+      - feature/netflix-style-brand-intro
       - feature/project-ascension
       - feature/raiden-shogun-theme
       - feature/raiden-polish-4.2.0
@@ -168,7 +169,7 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Verify visual regressions
-        run: ./gradlew --no-daemon -PanimeVaultVisualTests=verify :app:testDebugUnitTest --tests '*AscensionVisualTest'
+        run: ./gradlew --no-daemon --no-configuration-cache -PanimeVaultVisualTests=verify :app:testDebugUnitTest --tests '*AscensionVisualTest'
 
       - name: Android lint
         env:

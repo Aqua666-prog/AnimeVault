@@ -85,8 +85,8 @@ class MainActivity : ComponentActivity() {
                 }
                 val ready = firstLaunch.gate == LaunchGate.READY
                 val visualSettings = LocalVaultVisualSettings.current
-                val introVisible = showLaunchIntro && graphicsPreset != null &&
-                    visualSettings.cinematicEffects && visualSettings.decorativeAnimations
+                val introVisible = ready && showLaunchIntro && graphicsPreset != null &&
+                    visualSettings.decorativeAnimations
                 ReportDrawnWhen { graphicsPreset != null && firstLaunch.gate != LaunchGate.LOADING && !introVisible }
                 val notificationAccess = rememberNotificationAccess(
                     autoRequest = ready && graphicsPreset != null && !introVisible,
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
                         }
                         if (introVisible) {
                             AnimeVaultLaunchIntro(motionScale = 1f, onFinished = { showLaunchIntro = false })
-                        } else if (graphicsPreset != null && showLaunchIntro) {
+                        } else if (graphicsPreset != null && firstLaunch.gate != LaunchGate.LOADING && showLaunchIntro) {
                             LaunchedEffect(Unit) { showLaunchIntro = false }
                         }
                     }
