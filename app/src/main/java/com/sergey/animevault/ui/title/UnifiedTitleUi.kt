@@ -272,24 +272,12 @@ private fun AvailabilityRow(
     }
 }
 
-/** Quiet text tabs with an underline, selection semantics and a full-size touch target. */
+/** Original Vault chip tabs with bounded motion and a full-size touch target. */
 @Composable
 internal fun TitleSectionTab(title: String, selected: Boolean, onClick: () -> Unit) {
     val tint by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(vaultMotionDuration(VaultMotion.fast)), label = "title-tab")
-    Column(
-        modifier = Modifier
-            .heightIn(min = VaultSize.touchTarget)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = VaultSpacing.md, vertical = VaultSpacing.sm),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(title, color = tint, style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-        Spacer(Modifier.height(VaultSpacing.xs))
-        Box(Modifier.width(24.dp).height(3.dp).background(
-            if (selected) tint else Color.Transparent, RoundedCornerShape(50)))
-    }
+    com.sergey.animevault.ui.components.VaultFilterChip(selected, onClick, { Text(title, color = tint) },
+        modifier = Modifier.heightIn(min = VaultSize.touchTarget).semantics { role = Role.Tab })
 }
