@@ -18,19 +18,19 @@ import org.junit.Assert.*
 
 class RaidenUiTest {
     @get:Rule val compose = createComposeRule()
-    @Test fun selectionChangesThemeWithoutRestart() {
+    @Test fun onlyOriginalThemeIsOffered() {
         var selected by mutableStateOf(VaultThemeMode.VAULT)
         compose.setContent {
             AnimeVaultTheme(AppearanceSettings(theme = selected, motion = VaultMotionMode.OFF)) {
                 Column(Modifier.verticalScroll(rememberScrollState())) { VaultThemePicker(selected) { selected = it } }
             }
         }
-        compose.onNodeWithText("Обитель Эвтюмии").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(VaultThemeMode.EUTHYMIA, selected) }
-        screenshot("euthymia")
-        compose.onNodeWithText("Мусо но Хитотати").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(VaultThemeMode.MUSOU, selected) }
-        screenshot("musou")
+        compose.onNodeWithText("AnimeVault · Lemon Purple").assertIsDisplayed()
+        compose.onNodeWithText("Обитель Эвтюмии").assertDoesNotExist()
+        compose.onNodeWithText("Мусо но Хитотати").assertDoesNotExist()
+        compose.onNodeWithText("Midnight, AMOLED и Dynamic").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(VaultThemeMode.VAULT, selected) }
+        screenshot("vault")
     }
     @Test fun disabledDecorationSkipsSplashAndKeepsContent() {
         var finished by mutableStateOf(false)
