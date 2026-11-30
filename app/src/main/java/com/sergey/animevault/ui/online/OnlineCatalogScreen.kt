@@ -109,6 +109,7 @@ import com.sergey.animevault.ui.design.VaultSpacing
 import com.sergey.animevault.ui.design.VaultSize
 import com.sergey.animevault.ui.title.TitleSectionTab
 import com.sergey.animevault.ui.design.VaultSurfaceRole
+import com.sergey.animevault.ui.design.vaultTopRule
 import com.sergey.animevault.ui.navigation.VaultSharedPosterKey
 import com.sergey.animevault.ui.navigation.vaultSharedPoster
 import com.sergey.animevault.util.formatEpisodeNumber
@@ -451,6 +452,7 @@ fun OnlineCatalogScreen(
                     Modifier.fillMaxSize().padding(innerPadding))
             }
             uiState.isLoading -> OnlineCatalogLoading(
+                layout = uiState.layout,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -1632,9 +1634,11 @@ private fun OnlineCatalogMessage(
 @Composable
 private fun OnlineCatalogLoading(
     modifier: Modifier = Modifier,
+    layout: CatalogLayout = CatalogLayout.GRID,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 150.dp),
+        columns = if (layout == CatalogLayout.LIST) GridCells.Fixed(1) else
+            GridCells.Adaptive(minSize = 144.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
         modifier = modifier,
         contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 28.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1642,20 +1646,34 @@ private fun OnlineCatalogLoading(
         userScrollEnabled = false,
     ) {
         items(8, key = { "skeleton-$it" }, contentType = { "skeleton" }) { index ->
-            Column {
-                VaultSkeletonBlock(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(0.67f),
-                    shape = RoundedCornerShape(22.dp),
-                )
-                Spacer(Modifier.height(8.dp))
-                VaultSkeletonBlock(
-                    modifier = Modifier
-                        .fillMaxWidth(if (index % 3 == 0) 0.74f else 0.9f)
-                        .height(11.dp),
-                    shape = RoundedCornerShape(50),
-                )
+            if (layout == CatalogLayout.LIST) {
+                Row(
+                    Modifier.fillMaxWidth().vaultTopRule().padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VaultSkeletonBlock(Modifier.size(82.dp, 118.dp), RoundedCornerShape(14.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VaultSkeletonBlock(Modifier.fillMaxWidth(.78f).height(14.dp))
+                        VaultSkeletonBlock(Modifier.fillMaxWidth(.50f).height(11.dp))
+                    }
+                }
+            } else {
+                Column {
+                    VaultSkeletonBlock(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(0.67f),
+                        shape = RoundedCornerShape(22.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    VaultSkeletonBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(if (index % 3 == 0) 0.74f else 0.9f)
+                            .height(11.dp),
+                        shape = RoundedCornerShape(50),
+                    )
+                }
             }
         }
     }
