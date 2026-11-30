@@ -9,6 +9,7 @@ import com.sergey.animevault.ui.design.VaultSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
