@@ -21,13 +21,17 @@ class AppearancePersistenceTest {
             } }
         }.commit()
     }
-    @Test fun everyEditionAppliesImmediatelyAndSurvivesNewReader() {
+    @Test fun legacyEditionsResolveToOriginalVault() {
         val store = UiPreferences(context)
         VaultThemeMode.entries.forEach { mode ->
             store.setThemeMode(mode)
-            assertEquals(mode, store.appearance.value.theme)
+            assertEquals(VaultThemeMode.VAULT, store.appearance.value.theme)
             assertTrue(disk.edit().commit())
-            assertEquals(mode, UiPreferences(context).appearance.value.theme)
+            assertEquals(VaultThemeMode.VAULT, UiPreferences(context).appearance.value.theme)
+            disk.edit().putString("theme_mode", mode.name).putString("accent_mode", "RED").commit()
+            val restored = UiPreferences(context).appearance.value
+            assertEquals(VaultThemeMode.VAULT, restored.theme)
+            assertEquals(VaultAccentMode.VIOLET, restored.accent)
         }
     }
     @Test fun unknownValueKeepsOtherPreferences() {
@@ -41,7 +45,7 @@ class AppearancePersistenceTest {
         store.setThemeMode(VaultThemeMode.MUSOU)
         store.setDecorativeAnimations(false)
         val restored = UiPreferences(context).appearance.value
-        assertEquals(VaultThemeMode.MUSOU, restored.theme)
+        assertEquals(VaultThemeMode.VAULT, restored.theme)
         assertFalse(restored.allowDecorativeMotion(true))
     }
 }
