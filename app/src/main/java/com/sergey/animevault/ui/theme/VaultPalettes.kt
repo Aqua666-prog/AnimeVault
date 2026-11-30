@@ -47,7 +47,7 @@ internal fun vaultStaticColorScheme(mode: VaultThemeMode): ColorScheme {
             inverseSurface = VaultWhite,
             inverseOnSurface = VaultNight,
         )
-    if (mode == VaultThemeMode.VAULT) return base.copy(
+    if (mode == VaultThemeMode.VAULT || mode == VaultThemeMode.DYNAMIC) return base.copy(
         primary = Color(0xFFFFC49D),
         onPrimary = Color(0xFF321C12),
         primaryContainer = Color(0xFF513221),
