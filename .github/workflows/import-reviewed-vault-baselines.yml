@@ -1,0 +1,53 @@
+name: Import reviewed Lemon Purple baselines
+on:
+  push:
+    branches: [fix/lemon-purple-snapshot-import]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Vault-visual-review-3d78924e7a3ff6fe9b57e302e3dee09392916c47
+          run-id: 46376991581
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/vault-reviewed
+      - name: Import only verified PNGs
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=app/src/visualTest/snapshots
+          source="$RUNNER_TEMP/vault-reviewed/src/visualTest/snapshots"
+          test "$(find "$source" -maxdepth 1 -name '*.png' | wc -l)" -eq 14
+          for image in "$source"/*.png; do
+            test -f "$target/$(basename "$image")"
+            cp "$image" "$target/"
+          done
+          sha256sum --check <<'SUMS'
+          46c5e5e338d6a5afd2e4de104452675225043f4be43e7463714f994fd5277732  app/src/visualTest/snapshots/calendar.png
+          12ba399a0d12e368b81664ec16a393f80af377f8ea7d762c6fa7150417c53e48  app/src/visualTest/snapshots/catalog-error-compact.png
+          dcb3702d2ad948c6dd01ea68d75777866293c86e98642fbeca1d027c18146014  app/src/visualTest/snapshots/catalog-loading-compact.png
+          8d87e8fc803a23fbca3004c63dd4c028a08dd5e537dcead285dbafb619e88ef8  app/src/visualTest/snapshots/catalog.png
+          82bb36815477bb4e3dd0aa6f25d698f12d436d0818b9d176b660be60aa15fb86  app/src/visualTest/snapshots/downloads.png
+          3b00814b4f0023efc5b2122c6a5429dd939213fa6a61ad3f1fcb4512751df187  app/src/visualTest/snapshots/home.png
+          3f401ff96d879bde3d50fb1c61c14bbc1bc97a602a11ffe959928f39b5f181a9  app/src/visualTest/snapshots/library-empty.png
+          436c4088365fd7c860c5b2499d682eb793e9efaf12818130080bed9e0313aa00  app/src/visualTest/snapshots/library-wide.png
+          897890d90084e3b639deb9e4ca63596cb7a6160a28fd951920f7225511c27fe6  app/src/visualTest/snapshots/player-landscape.png
+          5b078bda8daafa294764ee0a278b1062a1bb5dbf3a02296fc3fb5e5df817b148  app/src/visualTest/snapshots/search.png
+          0ce26f1d17e98c263fe884c54b7497b516f02235beea83364fe6cae7936466a6  app/src/visualTest/snapshots/settings-dynamic.png
+          af5ef3fe451d92c70b578bf1e35a1e123c8d546be91b16e50ddf161ca7a70537  app/src/visualTest/snapshots/settings-large-font.png
+          a42e849d7dc97dddc16c8d70ba77c3e7d3ee8a16b79e52f77c2d50e02b4041f1  app/src/visualTest/snapshots/title-large-font.png
+          c03fe0eae948d7eb9792412d78d940f3dcfa94af5bfe26adec10e26ca07e3763  app/src/visualTest/snapshots/title.png
+          SUMS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$target"
+          git diff --cached --stat
+          git commit -m 'test: restore reviewed Lemon Purple screenshot baselines'
+          git push origin HEAD:fix/lemon-purple-snapshot-import
