@@ -132,11 +132,11 @@ fun AnimeVaultLaunchIntro(motionScale: Float, onFinished: () -> Unit) {
                     drawLine(
                         brush = Brush.horizontalGradient(
                             listOf(Color.Transparent, VaultLemon.copy(alpha = .95f), Color.Transparent),
-                            startX = center.x - half,
-                            endX = center.x + half,
+                            startX = midpoint.x - half,
+                            endX = midpoint.x + half,
                         ),
-                        start = Offset(center.x - half, center.y),
-                        end = Offset(center.x + half, center.y),
+                        start = Offset(midpoint.x - half, midpoint.y),
+                        end = Offset(midpoint.x + half, midpoint.y),
                         strokeWidth = size.height,
                         cap = StrokeCap.Round,
                     )
@@ -147,11 +147,11 @@ fun AnimeVaultLaunchIntro(motionScale: Float, onFinished: () -> Unit) {
 }
 
 private fun DrawScope.drawVaultEmblem(time: Float) {
-    val center = center
+    val midpoint = center
     val unit = size.minDimension
-    val upperLeft = Offset(center.x - unit * .27f, center.y - unit * .32f)
-    val upperRight = Offset(center.x + unit * .27f, center.y - unit * .32f)
-    val point = Offset(center.x, center.y + unit * .32f)
+    val upperLeft = Offset(midpoint.x - unit * .27f, midpoint.y - unit * .32f)
+    val upperRight = Offset(midpoint.x + unit * .27f, midpoint.y - unit * .32f)
+    val point = Offset(midpoint.x, midpoint.y + unit * .32f)
 
     val left = introPhase(time, .07f, .42f)
     val right = introPhase(time, .26f, .60f)
@@ -160,11 +160,11 @@ private fun DrawScope.drawVaultEmblem(time: Float) {
     drawCircle(
         brush = Brush.radialGradient(
             colors = listOf(VaultViolet.copy(alpha = .20f * light), Color.Transparent),
-            center = center,
+            center = midpoint,
             radius = glowRadius,
         ),
         radius = glowRadius,
-        center = center,
+        center = midpoint,
     )
 
     // Two luminous ribbons converge into the original AnimeVault V symbol.
@@ -190,11 +190,11 @@ private fun DrawScope.drawVaultEmblem(time: Float) {
     val sweep = introPhase(time, .51f, .72f)
     val sweepFade = 1f - introPhase(time, .71f, .88f)
     if (sweep in 0f..1f && sweepFade > 0f && sweep > 0f) {
-        val x = center.x + (sweep - .5f) * unit * .9f
+        val x = midpoint.x + (sweep - .5f) * unit * .9f
         drawLine(
             VaultWhite.copy(alpha = .38f * sweepFade),
-            Offset(x - unit * .16f, center.y - unit * .35f),
-            Offset(x + unit * .16f, center.y + unit * .34f),
+            Offset(x - unit * .16f, midpoint.y - unit * .35f),
+            Offset(x + unit * .16f, midpoint.y + unit * .34f),
             unit * .013f,
             StrokeCap.Round,
         )
