@@ -1065,8 +1065,8 @@ internal fun GraphicsPresetSettingsCard(preset: GraphicsPreset, saveError: Boole
             powerSaveMode -> stringResource(R.string.graphics_preset_power_save)
             else -> stringResource(R.string.graphics_preset_subtitle)
         },
-        options = GraphicsPreset.entries,
-        selected = preset,
+        options = listOf(GraphicsPreset.PERFORMANCE, GraphicsPreset.BALANCED),
+        selected = GraphicsPreset.fromStorage(preset.storageId),
         label = { preset ->
             stringResource(when (preset) {
                 GraphicsPreset.PERFORMANCE -> R.string.graphics_performance
