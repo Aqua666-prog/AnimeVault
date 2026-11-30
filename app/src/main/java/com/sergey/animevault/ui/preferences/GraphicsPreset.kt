@@ -7,12 +7,12 @@ enum class GraphicsPreset(val storageId: String) {
     ;
 
     internal companion object {
-        fun fromStorage(id: String?) = entries.firstOrNull { it.storageId == id } ?: BALANCED
+        fun fromStorage(id: String?) = if (id == PERFORMANCE.storageId) PERFORMANCE else BALANCED
     }
 }
 
 internal fun GraphicsPreset.effectivePreset(powerSaveMode: Boolean): GraphicsPreset =
-    if (powerSaveMode) GraphicsPreset.PERFORMANCE else this
+    if (powerSaveMode || this == GraphicsPreset.PERFORMANCE) GraphicsPreset.PERFORMANCE else GraphicsPreset.BALANCED
 
 internal fun GraphicsPreset.motionMode(appearance: AppearanceSettings, systemEnabled: Boolean): VaultMotionMode =
     when {
