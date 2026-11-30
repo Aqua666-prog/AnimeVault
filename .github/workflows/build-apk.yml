@@ -12,6 +12,7 @@ on:
       - 'v*'
     branches:
       - main
+      - feature/netflix-style-brand-intro
       - feature/project-ascension
       - feature/raiden-shogun-theme
       - feature/raiden-polish-4.2.0
