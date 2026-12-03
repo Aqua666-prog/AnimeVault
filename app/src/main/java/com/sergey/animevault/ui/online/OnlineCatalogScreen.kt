@@ -644,12 +644,14 @@ private fun SearchAssistPanel(
                             color = Color.Transparent,
                             shape = RoundedCornerShape(50),
                         ) {
-                            Text(
-                                text = "Очистить",
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "Очистить",
+                                    modifier = Modifier.padding(horizontal = VaultSpacing.sm, vertical = VaultSpacing.xs),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                     }
                 }

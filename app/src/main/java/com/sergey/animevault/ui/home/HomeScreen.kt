@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
@@ -265,9 +266,10 @@ private fun HomeHero(
                     featured?.episodeCount?.let { "$it серий" })
                 if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(visibleDetails?.genres?.take(3)?.joinToString(" · ").orEmpty(),
-                    style = MaterialTheme.typography.labelMedium, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                visibleDetails?.genres?.take(3)?.joinToString(" · ")?.takeIf(String::isNotBlank)?.let { genres ->
+                    Text(genres, style = MaterialTheme.typography.labelMedium, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             },
             actions = {
                 Column(verticalArrangement = Arrangement.spacedBy(VaultSpacing.md)) {
@@ -280,9 +282,14 @@ private fun HomeHero(
                         WatchProgressBar(it.progressFraction, Modifier.fillMaxWidth().height(VaultSize.progress))
                     }
                     val episode = visibleDetails?.episodes?.firstOrNull { it.hasStream }
+                    val primaryOpensDetails = featured != null && resume == null && episode == null
                     VaultPrimaryButton(
-                        text = when { resume != null -> "Продолжить"; featured == null -> "Найти аниме"
-                            episode != null -> "Смотреть"; else -> "Открыть тайтл" },
+                        text = when {
+                            resume != null -> "Продолжить"
+                            featured == null -> "Найти аниме"
+                            primaryOpensDetails -> "Открыть тайтл"
+                            else -> "Смотреть"
+                        },
                         onClick = {
                             when {
                                 resume != null -> onPlay(resume.providerId, resume.releaseId, resume.episodeId)
@@ -291,20 +298,32 @@ private fun HomeHero(
                                 else -> onOpenTitle(featured.providerId, featured.id)
                             }
                         },
-                        modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.PlayArrow)
-                    if (featured != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(
-                                onClick = { onOpenTitle(featured.providerId, featured.id) },
-                                modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
-                            ) { Text("О тайтле") }
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = when {
+                            featured == null -> Icons.Outlined.Search
+                            primaryOpensDetails -> Icons.Outlined.Info
+                            else -> Icons.Outlined.PlayArrow
+                        },
+                    )
+                    val hasNext = feed.releases.size > 1
+                    if (featured != null && (!primaryOpensDetails || visibleDetails != null || hasNext)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(VaultSpacing.sm, Alignment.End),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (!primaryOpensDetails) {
+                                TextButton(
+                                    onClick = { onOpenTitle(featured.providerId, featured.id) },
+                                    modifier = Modifier.weight(1f).heightIn(min = VaultSize.touchTarget),
+                                ) { Text("О тайтле") }
+                            }
                             if (visibleDetails != null) {
                                 val favorite = "${visibleDetails.providerId}|${visibleDetails.id}" in uiState.onlineFavoriteKeys
                                 VaultTopBarAction(if (favorite) Icons.Outlined.Check else Icons.Outlined.Add,
                                     if (favorite) "Убрать из библиотеки" else "Добавить в библиотеку", onFavorite)
                             }
-                            if (feed.releases.size > 1) VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
+                            if (hasNext) VaultTopBarAction(Icons.Outlined.ChevronRight, "Следующий тайтл", onNext)
                         }
                     }
                 }

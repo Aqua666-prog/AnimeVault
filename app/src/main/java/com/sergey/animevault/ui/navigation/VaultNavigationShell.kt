@@ -3,8 +3,11 @@ package com.sergey.animevault.ui.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -24,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sergey.animevault.ui.theme.LocalVaultColors
@@ -39,14 +42,14 @@ fun VaultBottomNavigation(items: List<VaultRootNavItem>, currentRoute: String?, 
     val brand = LocalVaultColors.current
     Surface(color = colors.surface.copy(alpha = 0.96f), tonalElevation = 0.dp) {
         Row(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()
+                .height(IntrinsicSize.Min).padding(horizontal = 4.dp),
         ) {
             items.forEach { item ->
                 val selected = currentRoute == item.route
                 val tint = if (selected) brand.action else colors.onSurfaceVariant
                 Column(
-                    modifier = Modifier.weight(1f).heightIn(min = 68.dp)
+                    modifier = Modifier.weight(1f).heightIn(min = 68.dp).fillMaxHeight()
                         .testTag("vault-route-${item.route}")
                         .selectable(selected, role = Role.Tab, onClick = { if (!selected) onNavigate(item.route) })
                         .padding(vertical = 10.dp),
@@ -59,7 +62,7 @@ fun VaultBottomNavigation(items: List<VaultRootNavItem>, currentRoute: String?, 
                             RoundedCornerShape(8.dp),
                         ))
                     Text(item.label, color = tint, fontSize = 10.sp, lineHeight = 14.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        textAlign = TextAlign.Center)
                 }
             }
         }
