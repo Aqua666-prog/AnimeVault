@@ -12,13 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DownloadForOffline
@@ -28,7 +22,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -38,10 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -85,10 +75,6 @@ import com.sergey.animevault.ui.title.TitleDetailRoute
 import com.sergey.animevault.ui.title.TitleDetailViewModel
 import com.sergey.animevault.ui.theme.AnimeBackdrop
 import com.sergey.animevault.ui.theme.vaultMotionDuration
-import com.sergey.animevault.ui.theme.vaultBlurEnabled
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 
 private object Routes {
     const val Home = "home"
@@ -125,7 +111,7 @@ private fun VaultSharedDestination(
     )
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalHazeApi::class)
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AnimeVaultApp(
     isInPictureInPictureMode: Boolean = false,
@@ -182,48 +168,15 @@ fun AnimeVaultApp(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val useRail = maxWidth >= 600.dp
             val showRootNavigation = currentRoute != null && currentRoute in rootRoutes
-            val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-            val haze = if (showRootNavigation && !useRail && !keyboardVisible &&
-                vaultBlurEnabled() && !LocalInspectionMode.current
-            ) rememberHazeState() else null
-            Scaffold(
-                containerColor = Color.Transparent,
-                // Each destination owns its own safe-area insets. Applying safeDrawing here as
-                // well caused double top/bottom padding and prevented the local player from
-                // occupying the complete window in landscape.
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                bottomBar = {
-                    if (showRootNavigation && !useRail) {
-                        VaultBottomNavigation(
-                            items = rootItems,
-                            currentRoute = currentRoute,
-                            haze = haze,
-                            onNavigate = navigateRoot,
-                        )
-                    }
-                },
-            ) { shellPadding ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(if (haze == null) Modifier.padding(shellPadding) else Modifier)
-                        .consumeWindowInsets(shellPadding),
-                ) {
-                    if (showRootNavigation && useRail) {
-                        VaultNavigationRail(
-                            items = rootItems,
-                            currentRoute = currentRoute,
-                            onNavigate = navigateRoot,
-                        )
-                    }
-                    SharedTransitionLayout(
-                        modifier = Modifier.weight(1f)
-                            .then(if (haze != null) Modifier.hazeSource(haze) else Modifier),
-                    ) {
-                        CompositionLocalProvider(
-                            LocalVaultSharedTransitionScope provides this,
-                            LocalVaultGlassBarPadding provides if (haze != null) shellPadding else PaddingValues(0.dp),
-                        ) {
+            VaultRootNavigationScaffold(
+                items = rootItems,
+                currentRoute = currentRoute,
+                showRootNavigation = showRootNavigation,
+                useRail = useRail,
+                onNavigate = navigateRoot,
+            ) { destinationModifier ->
+                SharedTransitionLayout(modifier = destinationModifier) {
+                    CompositionLocalProvider(LocalVaultSharedTransitionScope provides this) {
                             NavHost(
                         navController = navController,
                         startDestination = Routes.Home,
@@ -626,7 +579,6 @@ fun AnimeVaultApp(
                                 onOpenShikimori = { navController.navigate(Routes.ShikimoriCollections) },
                             )
                         }
-                            }
                         }
                     }
                 }

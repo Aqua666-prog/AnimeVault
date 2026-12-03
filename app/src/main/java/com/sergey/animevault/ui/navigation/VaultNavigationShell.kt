@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,9 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +39,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -42,16 +50,62 @@ import com.sergey.animevault.ui.design.VaultRadius
 import com.sergey.animevault.ui.design.VaultSize
 import com.sergey.animevault.ui.design.VaultSpacing
 import com.sergey.animevault.ui.theme.LocalVaultColors
+import com.sergey.animevault.ui.theme.vaultBlurEnabled
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 data class VaultRootNavItem(val route: String, val label: String, val icon: ImageVector)
 
 // The bar's measured height becomes trailing scroll padding, not a clipped viewport.
 internal val LocalVaultGlassBarPadding = staticCompositionLocalOf<PaddingValues> { PaddingValues(0.dp) }
+
+@OptIn(ExperimentalHazeApi::class)
+@Composable
+internal fun VaultRootNavigationScaffold(
+    items: List<VaultRootNavItem>,
+    currentRoute: String?,
+    showRootNavigation: Boolean,
+    useRail: Boolean,
+    onNavigate: (String) -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val haze = if (showRootNavigation && !useRail && !keyboardVisible &&
+        vaultBlurEnabled() && !LocalInspectionMode.current
+    ) rememberHazeState() else null
+    Scaffold(
+        containerColor = Color.Transparent,
+        // Destinations and the bar own their own insets; the landscape player stays edge-to-edge.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            if (showRootNavigation && !useRail) {
+                VaultBottomNavigation(items, currentRoute, haze, onNavigate)
+            }
+        },
+    ) { shellPadding ->
+        Row(
+            modifier = Modifier.fillMaxSize()
+                .then(if (haze == null) Modifier.padding(shellPadding) else Modifier)
+                .consumeWindowInsets(shellPadding),
+        ) {
+            if (showRootNavigation && useRail) {
+                VaultNavigationRail(items, currentRoute, onNavigate)
+            }
+            CompositionLocalProvider(
+                LocalVaultGlassBarPadding provides if (haze != null) shellPadding else PaddingValues(0.dp),
+            ) {
+                val destination = Modifier.weight(1f)
+                    .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
+                content(destination)
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable
@@ -88,7 +142,10 @@ fun VaultBottomNavigation(
             )))
     }
     Surface(color = if (haze == null) colors.surface else Color.Transparent, tonalElevation = 0.dp) {
-        Box(Modifier.fillMaxWidth().navigationBarsPadding().then(lens)) {
+        Box(
+            Modifier.fillMaxWidth().navigationBarsPadding().then(lens)
+                .testTag(if (haze == null) "vault-bottom-opaque" else "vault-bottom-glass"),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth().selectableGroup()
                     .height(IntrinsicSize.Min).padding(horizontal = 4.dp),
