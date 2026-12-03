@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -121,6 +122,7 @@ import com.sergey.animevault.ui.preferences.VaultThemeMode
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
+import com.sergey.animevault.ui.navigation.LocalVaultGlassBarPadding
 
 @Composable
 fun SettingsRoute(
@@ -338,10 +340,12 @@ fun SettingsScreen(
         onBack = { if (selectedCategory == null) onBack() else selectedCategory = null },
         backDescription = if (selectedCategory == null) "Назад" else "К категориям",
     ) { innerPadding ->
+        val barPadding = LocalVaultGlassBarPadding.current.calculateBottomPadding()
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding).consumeWindowInsets(innerPadding).clipToBounds(),
+            contentPadding = PaddingValues(bottom = barPadding),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (selectedCategory) {

@@ -66,6 +66,7 @@ import com.sergey.animevault.ui.components.VaultTopBarAction
 import com.sergey.animevault.ui.components.VaultEmptyState
 import com.sergey.animevault.ui.components.vaultClickable
 import com.sergey.animevault.util.formatEpisodeNumber
+import com.sergey.animevault.ui.navigation.LocalVaultGlassBarPadding
 
 private enum class OnlineLibraryTab(val title: String) {
     CONTINUE("Продолжить"),
@@ -165,12 +166,14 @@ fun OnlineLibraryScreen(
             }
         },
     ) { innerPadding ->
+        val barPadding = LocalVaultGlassBarPadding.current.calculateBottomPadding()
         if (entries.isEmpty()) {
             OnlineLibraryEmptyState(
                 tab = selectedTab,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .padding(bottom = barPadding),
             )
         } else {
             LazyColumn(
@@ -178,7 +181,7 @@ fun OnlineLibraryScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(start = 14.dp, top = 10.dp, end = 14.dp, bottom = 10.dp + barPadding),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(entries, key = { "${it.providerId}|${it.releaseId}" }) { entry ->

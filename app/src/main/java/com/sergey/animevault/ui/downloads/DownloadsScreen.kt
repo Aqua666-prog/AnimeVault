@@ -72,6 +72,7 @@ import com.sergey.animevault.ui.design.VaultPanel
 import com.sergey.animevault.ui.design.VaultSize
 import com.sergey.animevault.ui.design.VaultSpacing
 import com.sergey.animevault.ui.design.VaultSurfaceRole
+import com.sergey.animevault.ui.navigation.LocalVaultGlassBarPadding
 
 @Composable
 fun DownloadsRoute(
@@ -113,17 +114,21 @@ fun DownloadsScreen(
             )
         },
     ) { padding ->
+        val barPadding = LocalVaultGlassBarPadding.current.calculateBottomPadding()
         if (entries.isEmpty()) {
             VaultEmptyState(
                 title = "Пока ничего не скачано",
                 body = "Откройте тайтл и скачайте нужную серию, чтобы посмотреть её без сети.",
-                modifier = Modifier.fillMaxSize().padding(padding).padding(VaultSpacing.xxl),
+                modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = barPadding).padding(VaultSpacing.xxl),
                 icon = Icons.Outlined.Downloading,
             )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(horizontal = VaultSpacing.lg, vertical = VaultSpacing.md),
+                contentPadding = PaddingValues(
+                    start = VaultSpacing.lg, top = VaultSpacing.md,
+                    end = VaultSpacing.lg, bottom = VaultSpacing.md + barPadding,
+                ),
                 verticalArrangement = Arrangement.spacedBy(VaultSpacing.md),
             ) {
                 item(key = "downloads-overview") {
