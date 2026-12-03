@@ -71,6 +71,7 @@ import com.sergey.animevault.ui.components.vaultTitleArtwork
 import com.sergey.animevault.ui.navigation.VaultSharedPosterKey
 import com.sergey.animevault.ui.theme.LocalVaultColors
 import com.sergey.animevault.util.formatEpisodeNumber
+import com.sergey.animevault.ui.navigation.LocalVaultGlassBarPadding
 
 @Composable
 fun HomeRoute(
@@ -117,8 +118,9 @@ fun HomeScreen(
         }
     }
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val barPadding = LocalVaultGlassBarPadding.current.calculateBottomPadding()
     LazyColumn(
-        modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = VaultSpacing.xxl),
+        modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = VaultSpacing.xxl + barPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item(key = "hero") {
             HomeHero(uiState, onOpenOnline, onOpenOnlineTitle, onPlayOnlineEpisode, onNextFeatured,

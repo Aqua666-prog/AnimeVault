@@ -87,6 +87,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -118,6 +119,7 @@ import com.sergey.animevault.ui.design.VaultSurfaceRole
 import com.sergey.animevault.ui.navigation.VaultSharedPosterKey
 import com.sergey.animevault.ui.navigation.vaultSharedPoster
 import com.sergey.animevault.util.formatEpisodeNumber
+import com.sergey.animevault.ui.navigation.LocalVaultGlassBarPadding
 
 @Composable
 fun OnlineCatalogRoute(
@@ -445,6 +447,7 @@ fun OnlineCatalogScreen(
             }
         },
     ) { innerPadding ->
+        val barPadding = LocalVaultGlassBarPadding.current.calculateBottomPadding()
         when {
             discoveryTab != VaultCatalogTab.CATALOG && uiState.query.isBlank() -> {
                 val items = when (discoveryTab) {
@@ -454,12 +457,13 @@ fun OnlineCatalogScreen(
                     else -> emptyList()
                 }
                 TenraiDiscoveryGrid(items, uiState.isTenraiDiscoveryLoading, onSearchTenraiTitle, onRefresh,
-                    Modifier.fillMaxSize().padding(innerPadding))
+                    Modifier.fillMaxSize().padding(innerPadding), barPadding = barPadding)
             }
             uiState.isLoading -> OnlineCatalogLoading(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .padding(bottom = barPadding),
             )
 
             uiState.errorMessage != null && uiState.releases.isEmpty() -> OnlineCatalogMessage(
@@ -467,7 +471,8 @@ fun OnlineCatalogScreen(
                 onRetry = onRefresh,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .padding(bottom = barPadding),
             )
 
             uiState.releases.isEmpty() -> OnlineCatalogMessage(
@@ -475,7 +480,8 @@ fun OnlineCatalogScreen(
                 onRetry = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .padding(bottom = barPadding),
             )
 
             visibleReleases.isEmpty() -> DiscoveryEmptyState(
@@ -484,7 +490,8 @@ fun OnlineCatalogScreen(
                 onReset = onResetDiscovery,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .padding(bottom = barPadding),
             )
 
             else -> LazyVerticalGrid(
@@ -497,7 +504,7 @@ fun OnlineCatalogScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 32.dp),
+                contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 32.dp + barPadding),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -1696,14 +1703,17 @@ private enum class VaultCatalogTab(val title: String) { CATALOG("Каталог"
 private fun TenraiDiscoveryGrid(
     entries: List<TenraiCatalogItem>, loading: Boolean, onSelect: (String) -> Unit,
     onRetry: () -> Unit, modifier: Modifier = Modifier,
+    barPadding: Dp = 0.dp,
 ) {
     if (entries.isEmpty()) {
-        if (loading) OnlineCatalogLoading(modifier) else VaultEmptyState(
+        val emptyModifier = modifier.padding(bottom = barPadding)
+        if (loading) OnlineCatalogLoading(emptyModifier) else VaultEmptyState(
             Icons.Outlined.Movie, "Подборка пока пуста", "Обновите её позже или найдите аниме через каталог.",
-            modifier, "Обновить", onRetry)
+            emptyModifier, "Обновить", onRetry)
     } else {
         LazyVerticalGrid(columns = GridCells.Adaptive(144.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)), modifier = modifier,
-            contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + barPadding),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text("Выберите тайтл, чтобы найти озвучки и серии.", style = MaterialTheme.typography.bodySmall,
