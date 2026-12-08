@@ -75,4 +75,4 @@ jobs:
           name: AnimeVault-unsigned-ipa-${{ github.sha }}
           path: dist/AnimeVault-unsigned.ipa
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
