@@ -1,0 +1,78 @@
+name: Build AnimeVault iOS IPA
+
+on:
+  push:
+    branches:
+      - feature/ios-native-app
+    paths:
+      - "ios/**"
+      - ".github/workflows/build-ios.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - ".github/workflows/build-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Inspect Xcode toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -list -project ios/AnimeVault.xcodeproj
+
+      - name: Build iOS app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/AnimeVault.xcodeproj \
+            -scheme AnimeVault \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/AnimeVaultDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/AnimeVaultDerivedData/Build/Products/Release-iphoneos/AnimeVault.app"
+          test -d "$APP_PATH"
+          test -s "$APP_PATH/Info.plist"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+          test "$BUNDLE_ID" = "com.sergey.animevault"
+          mkdir -p "$RUNNER_TEMP/AnimeVaultIPA/Payload" dist
+          ditto "$APP_PATH" "$RUNNER_TEMP/AnimeVaultIPA/Payload/AnimeVault.app"
+          (cd "$RUNNER_TEMP/AnimeVaultIPA" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/dist/AnimeVault-unsigned.ipa" Payload)
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/dist/AnimeVault-unsigned.ipa"
+          ls -lh dist/AnimeVault-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimeVault-unsigned-ipa-${{ github.sha }}
+          path: dist/AnimeVault-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
